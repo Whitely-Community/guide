@@ -100,7 +100,7 @@ tr.talk:hover,tr.talk:focus-visible,tr.talk.on{background:color-mix(in srgb,var(
 .tl li:focus-visible,.card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hint{display:inline-flex;align-items:center;gap:10px;margin-top:6px;background:none;border:2px solid var(--gold);color:#fff;font:600 16px "Source Sans 3",sans-serif;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
 .hint:hover,.hint:focus-visible{background:var(--gold);color:var(--blue)}
-#guide{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:0;z-index:20;display:flex;align-items:flex-end;gap:6px;pointer-events:none;transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.9,.3,1.15)}
+#guide{position:fixed;right:max(clamp(24px,7vw,120px),env(safe-area-inset-right,0px));bottom:0;z-index:20;display:flex;align-items:flex-end;gap:6px;pointer-events:none;transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.9,.3,1.15)}
 #guide.show{transform:none}
 #guide img{height:min(300px,42vh);width:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));pointer-events:auto}
 #bubble{position:relative;pointer-events:auto;width:min(340px,calc(100vw - 150px));margin-bottom:min(170px,22vh);background:#fff;color:#14202e;border:3px solid var(--blue);border-radius:16px;padding:14px 16px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:16px;line-height:1.45}
