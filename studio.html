@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Whitely Voice Studio</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE a calm working tool, like a radio studio cue sheet
+   IDEA the station log: every script line with its take and controls
+   PICTURE the cue sheet itself, opened mid-session
+   COLOUR marker blue, gold, white, red for recording
+   TYPE Barlow Condensed + Source Sans 3
+   LAYOUT settings panel on top, cue sheet below, one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1724);--ink:light-dark(#14202e,#e9eef4);--soft:light-dark(#4a5868,#a9b6c4);--line:light-dark(#d8dee6,#26394f);--card:light-dark(#f5f7fa,#112032);--blue:#123a63;--gold:#f2b632;--rec:#d23a2a;--ok:light-dark(#1f7a3a,#5cc57a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+header{background:var(--blue);color:#fff;border-bottom:3px solid var(--gold);padding:22px max(4vw,16px)}
+header .w{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px);color:var(--gold)}
+header p{margin:4px 0 0;color:#d6e2ef;max-width:62ch}
+header a{color:#fff}
+main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+.panel h2{font-size:26px;margin-bottom:10px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 16px}
+label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:4px}
+input,select,textarea{width:100%;font:16px "Source Sans 3",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}
+textarea{resize:vertical;min-height:72px;line-height:1.45}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);font-weight:400;margin-top:6px}
+.chk input{width:20px;height:20px}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+button{font:600 15px "Source Sans 3",sans-serif;min-height:40px;padding:6px 14px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--ink);cursor:pointer}
+:root[data-theme=dark] button{border-color:#4c79a8}
+button.pri{background:var(--blue);color:#fff}
+button.rec{border-color:var(--rec);color:var(--rec)}
+button.rec.on{background:var(--rec);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#status{font-weight:600}
+.grp{font:700 22px "Barlow Condensed",sans-serif;margin:22px 0 8px;color:var(--soft)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px 18px;border-top:1px solid var(--line);padding:14px 0}
+.line .lab{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-bottom:6px}
+.line .lab b{font:700 20px "Barlow Condensed",sans-serif}
+.line code{font-size:13px;color:var(--soft)}
+.tag{font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--line);white-space:nowrap}
+.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag.site{background:color-mix(in srgb,var(--gold) 25%,transparent)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.ctl audio{grid-column:1/-1;width:100%;height:36px}
+.edited{font-size:13px;color:var(--rec);display:none}
+.line.dirty .edited{display:inline}
+@media(max-width:720px){.line{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:420px){.ctl{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<div><h1>Whitely Voice Studio</h1>
+<p>Make the guide's voice: generate each line with a Google AI Studio voice, or record it yourself with a microphone. Then download the files and add them to the site's <code>audio</code> folder.</p></div>
+<a href="./">Back to the guide</a>
+</div></header>
+<main>
+
+<section class="panel">
+<h2>1. Google AI Studio settings</h2>
+<div class="form">
+<div><label for="key">Gemini API key</label><input id="key" type="password" autocomplete="off" placeholder="Paste your key from aistudio.google.com"><label class="chk"><input id="remember" type="checkbox"> Remember on this device</label></div>
+<div><label for="voice">Voice</label><select id="voice"></select></div>
+<div><label for="model">Model</label><input id="model" value="gemini-3.8-flash-tts"></div>
+<div style="grid-column:1/-1"><label for="style">Speaking style</label><input id="style" value="warm, friendly neighborhood guide; clear, unhurried, and proud of her community"></div>
+</div>
+<p class="note">Your key stays in this browser only. It is sent straight to Google and is never saved to the website or GitHub. Each line you generate uses your Google AI Studio quota.</p>
+<div class="bar"><button id="preview" class="pri" type="button">Preview this voice</button><audio id="pv" controls hidden></audio></div>
+</section>
+
+<section class="panel">
+<h2>2. Make every line</h2>
+<div class="bar" style="margin-top:0">
+<button id="genAll" class="pri" type="button">Generate all missing lines</button>
+<button id="stop" type="button" disabled>Stop</button>
+<button id="zip" type="button">Download all as ZIP</button>
+<button id="narr" type="button">Download narration.js</button>
+<span id="status" role="status"></span>
+</div>
+<p class="note">Takes are kept in this browser until you replace them. Edited text is marked; download narration.js with the ZIP so the bubble text matches the recording.</p>
+<div id="list"></div>
+</section>
+
+<section class="panel">
+<h2>3. Put the voice on the site</h2>
+<p>Unzip the download. Upload the <code>audio</code> folder (and <code>narration.js</code> if you edited text) to the <a href="https://github.com/Whitely-Community/guide">guide repository</a> with Add file, then Upload files. Or send the ZIP to Claude to add it for you. Lines without a file fall back to the browser's built-in voice.</p>
+</section>
+</main>
+
+<script src="narration.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const VOICES=[["Sulafat","Warm"],["Achird","Friendly"],["Vindemiatrix","Gentle"],["Aoede","Breezy"],["Kore","Firm"],["Zephyr","Bright"],["Puck","Upbeat"],["Charon","Informative"],["Fenrir","Excitable"],["Leda","Youthful"],["Orus","Firm"],["Callirrhoe","Easy-going"],["Autonoe","Bright"],["Enceladus","Breathy"],["Iapetus","Clear"],["Umbriel","Easy-going"],["Algieba","Smooth"],["Despina","Smooth"],["Erinome","Clear"],["Algenib","Gravelly"],["Rasalgethi","Informative"],["Laomedeia","Upbeat"],["Achernar","Soft"],["Alnilam","Firm"],["Schedar","Even"],["Gacrux","Mature"],["Pulcherrima","Forward"],["Zubenelgenubi","Casual"],["Sadachbia","Lively"],["Sadaltager","Knowledgeable"]];
+const $=id=>document.getElementById(id);
+const LINES=(window.WHITELY_LINES||[]).map(x=>({...x}));
+const ORIG=Object.fromEntries(LINES.map(x=>[x.id,x.text]));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const status=t=>{$('status').textContent=t};
+const store={get:k=>{try{return localStorage.getItem('wvs_'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('wvs_'+k,v)}catch(e){}}};
+$('voice').innerHTML=VOICES.map(v=>`<option value="${v[0]}">${v[0]} (${v[1]})</option>`).join('');
+for(const k of ['voice','model','style']){const v=store.get(k);if(v)$(k).value=v;$(k).addEventListener('change',()=>store.set(k,$(k).value))}
+let saved=null;try{saved=localStorage.getItem('wvs_key')||sessionStorage.getItem('wvs_key')}catch(e){}
+if(saved){$('key').value=saved;$('remember').checked=!!store.get('key')}
+const saveKey=()=>{try{const k=$('key').value.trim();sessionStorage.setItem('wvs_key',k);if($('remember').checked)localStorage.setItem('wvs_key',k);else localStorage.removeItem('wvs_key')}catch(e){}};
+$('key').addEventListener('change',saveKey);$('remember').addEventListener('change',saveKey);
+for(const x of LINES){const t=store.get('text_'+x.id);if(t)x.text=t}
+
+/* IndexedDB for takes */
+let dbp=null;
+const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('whitely-voice',1);r.onupgradeneeded=()=>r.result.createObjectStore('takes');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const idb=async(mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('takes',mode);const q=fn(t.objectStore('takes'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const putTake=(id,v)=>idb('readwrite',s=>s.put(v,id));
+const getTake=id=>idb('readonly',s=>s.get(id));
+
+/* Audio helpers */
+let ac=null;const actx=()=>ac||(ac=new (window.AudioContext||window.webkitAudioContext)());
+const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const pcmToBuffer=(u8,rate)=>{const n=u8.length>>1,dv=new DataView(u8.buffer,u8.byteOffset,n*2),buf=actx().createBuffer(1,n,rate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=dv.getInt16(i*2,true)/32768;return buf};
+const toBuffer=async(u8,mime)=>{const riff=u8[0]===82&&u8[1]===73&&u8[2]===70&&u8[3]===70;if(riff||/wav|mpeg|ogg|webm|mp4/i.test(mime||'')&&!/L16|pcm/i.test(mime||''))return actx().decodeAudioData(u8.buffer.slice(u8.byteOffset,u8.byteOffset+u8.byteLength));const m=/rate=(\d+)/.exec(mime||'');return pcmToBuffer(u8,m?+m[1]:24000)};
+const toMp3=buf=>{
+  const rate=[48000,44100,32000,24000,22050,16000].includes(buf.sampleRate)?buf.sampleRate:44100;
+  let data=buf.getChannelData(0);
+  if(buf.numberOfChannels>1){const b=buf.getChannelData(1);data=data.map((v,i)=>(v+b[i])/2)}
+  if(rate!==buf.sampleRate){const r=buf.sampleRate/rate,out=new Float32Array(Math.floor(data.length/r));for(let i=0;i<out.length;i++)out[i]=data[Math.floor(i*r)];data=out}
+  const pcm=new Int16Array(data.length);for(let i=0;i<data.length;i++){const v=Math.max(-1,Math.min(1,data[i]));pcm[i]=v<0?v*32768:v*32767}
+  const enc=new lamejs.Mp3Encoder(1,rate,64),parts=[];
+  for(let i=0;i<pcm.length;i+=1152){const c=enc.encodeBuffer(pcm.subarray(i,i+1152));if(c.length)parts.push(new Uint8Array(c))}
+  const e=enc.flush();if(e.length)parts.push(new Uint8Array(e));
+  return new Blob(parts,{type:'audio/mpeg'});
+};
+
+/* Gemini TTS */
+const gemini=async text=>{
+  const key=$('key').value.trim();if(!key)throw new Error('Paste your Gemini API key first.');
+  const model=$('model').value.trim(),voice=$('voice').value,style=$('style').value.trim();
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const bodies=[
+    {contents:[{role:'user',parts:[{text,speech_metadata:{style}}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice}}}},
+    {contents:[{parts:[{text:(style?`Say in a ${style} voice: `:'')+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}}
+  ];
+  let last='';
+  for(const body of bodies){
+    for(let attempt=0;attempt<2;attempt++){
+      const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+      if(r.status===429&&attempt===0){status('Google asked us to slow down. Waiting 20 seconds...');await new Promise(z=>setTimeout(z,20000));continue}
+      const j=await r.json().catch(()=>({}));
+      if(r.ok){const p=j.candidates?.[0]?.content?.parts?.find(x=>x.inlineData||x.inline_data);const d=p&&(p.inlineData||p.inline_data);if(d)return toBuffer(b64(d.data),d.mimeType||d.mime_type);last='No audio came back.';break}
+      last=j.error?.message||('HTTP '+r.status);
+      if(r.status===401||r.status===403)throw new Error('Google refused the key: '+last);
+      break;
+    }
+  }
+  throw new Error(last);
+};
+
+/* Cue sheet */
+const onSite={};
+const row=x=>`<div class="line" id="r-${x.id}"><div><div class="lab"><b>${esc(x.label)}</b><code>${x.id}.mp3</code><span class="tag" id="t-${x.id}">No take yet</span><span class="edited">Text edited</span></div><textarea id="x-${x.id}" aria-label="Script for ${esc(x.label)}">${esc(x.text)}</textarea></div>
+<div class="ctl"><button type="button" data-a="gen" data-id="${x.id}">Generate</button><button type="button" class="rec" data-a="rec" data-id="${x.id}">Record</button><button type="button" data-a="dl" data-id="${x.id}" disabled>Download</button><button type="button" data-a="site" data-id="${x.id}">Play site</button><audio id="a-${x.id}" controls hidden></audio></div></div>`;
+let html='',g='';for(const x of LINES){if(x.group!==g){g=x.group;html+=`<div class="grp">${esc(g)}</div>`}html+=row(x)}
+$('list').innerHTML=html;
+const markDirty=x=>$('r-'+x.id).classList.toggle('dirty',x.text!==ORIG[x.id]);
+const takes={};
+const showTake=(id,t)=>{takes[id]=t;const a=$('a-'+id);a.src=URL.createObjectURL(t.blob);a.hidden=false;const tg=$('t-'+id);tg.className='tag ok';tg.textContent=t.source==='mic'?'Recorded take':'AI take: '+t.voice;document.querySelector(`[data-a=dl][data-id="${id}"]`).disabled=false};
+for(const x of LINES){
+  markDirty(x);
+  $('x-'+x.id).addEventListener('input',e=>{x.text=e.target.value;store.set('text_'+x.id,x.text);markDirty(x)});
+  getTake(x.id).then(t=>{if(t)showTake(x.id,t)}).catch(()=>{});
+  fetch('audio/'+x.id+'.mp3',{method:'HEAD'}).then(r=>{if(r.ok){onSite[x.id]=1;if(!takes[x.id]){const tg=$('t-'+x.id);tg.className='tag site';tg.textContent='On the site'}}}).catch(()=>{});
+}
+const byId=id=>LINES.find(x=>x.id===id);
+const generate=async id=>{const x=byId(id);status('Generating '+x.label+'...');const buf=await gemini(x.text);const t={blob:toMp3(buf),source:'ai',voice:$('voice').value,text:x.text,at:Date.now()};await putTake(id,t).catch(()=>{});showTake(id,t);status('Done: '+x.label)};
+const download=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+
+/* Microphone */
+let mr=null,chunks=[],recId=null;
+const startRec=async(id,btn)=>{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  chunks=[];recId=id;mr=new MediaRecorder(stream);
+  mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());btn.classList.remove('on');btn.textContent='Record';
+    try{const blob=new Blob(chunks,{type:mr.mimeType});const buf=await actx().decodeAudioData(await blob.arrayBuffer());const t={blob:toMp3(buf),source:'mic',voice:'mic',text:byId(id).text,at:Date.now()};await putTake(id,t).catch(()=>{});showTake(id,t);status('Saved recording: '+byId(id).label)}catch(e){status('Could not save the recording: '+e.message)}
+    mr=null;recId=null};
+  mr.start();btn.classList.add('on');btn.textContent='Stop';status('Recording '+byId(id).label+'... press Stop when done.');
+};
+
+$('list').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
+  try{
+    if(a==='gen'){b.disabled=true;await generate(id)}
+    else if(a==='rec'){if(mr&&recId===id){mr.stop()}else if(!mr){await startRec(id,b)}}
+    else if(a==='dl'){if(takes[id])download(takes[id].blob,id+'.mp3')}
+    else if(a==='site'){const au=new Audio('audio/'+id+'.mp3');au.onerror=()=>status('No file on the site yet for '+id);au.play().catch(()=>{})}
+  }catch(err){status(err.message)}finally{if(a==='gen')b.disabled=false}
+});
+
+$('preview').addEventListener('click',async()=>{const b=$('preview');b.disabled=true;saveKey();
+  try{status('Making a preview...');const buf=await gemini(LINES[0].text);const pv=$('pv');pv.src=URL.createObjectURL(toMp3(buf));pv.hidden=false;pv.play().catch(()=>{});status('Preview ready.')}catch(e){status(e.message)}b.disabled=false});
+
+let stopAll=false;
+$('genAll').addEventListener('click',async()=>{saveKey();stopAll=false;$('stop').disabled=false;$('genAll').disabled=true;
+  const todo=LINES.filter(x=>!takes[x.id]);let n=0;
+  for(const x of todo){if(stopAll)break;try{await generate(x.id);n++}catch(e){status(e.message);break}await new Promise(z=>setTimeout(z,1500))}
+  status(`Generated ${n} of ${todo.length} missing lines.`);$('stop').disabled=true;$('genAll').disabled=false});
+$('stop').addEventListener('click',()=>{stopAll=true;status('Stopping after this line...')});
+
+const narrJs=()=>'/* Narration for the Whitely guide. Shared by index.html and studio.html.\n   Edit text here; then re-record that line in the studio. Audio files live in audio/<id>.mp3 */\nwindow.WHITELY_LINES='+JSON.stringify(LINES.map(({id,group,label,pose,text})=>({id,group,label,pose,text})),null,1)+';\n';
+$('narr').addEventListener('click',()=>download(new Blob([narrJs()],{type:'text/javascript'}),'narration.js'));
+$('zip').addEventListener('click',async()=>{
+  const ids=Object.keys(takes);if(!ids.length){status('No takes yet.');return}
+  const z=new JSZip();for(const id of ids)z.file('audio/'+id+'.mp3',takes[id].blob);
+  if(LINES.some(x=>x.text!==ORIG[x.id]))z.file('narration.js',narrJs());
+  download(await z.generateAsync({type:'blob'}),'whitely-voice.zip');status(`ZIP with ${ids.length} files downloaded.`)});
+if(!window.lamejs||!window.JSZip)status('A helper library did not load. Check your connection and reload.');
+}
+</script>
+</body>
+</html>
