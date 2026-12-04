@@ -74,7 +74,15 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <div class="form">
 <div><label for="key">Gemini API key</label><input id="key" type="password" autocomplete="off" placeholder="Paste your key from aistudio.google.com"><label class="chk"><input id="remember" type="checkbox"> Remember on this device</label></div>
 <div><label for="voice">Voice</label><select id="voice"></select></div>
-<div><label for="model">Model</label><input id="model" value="gemini-3.8-flash-tts"></div>
+<div><label for="model">Model</label><select id="model">
+<option value="gemini-3.8-flash-tts">Gemini 3.8 Flash TTS</option>
+<option value="gemini-3.8-flash-lite-tts">Gemini 3.8 Flash-Lite TTS</option>
+<option value="gemini-3.1-flash-tts-preview">Gemini 3.1 Flash TTS (preview)</option>
+<option value="gemini-2.5-flash-preview-tts">Gemini 2.5 Flash TTS (preview)</option>
+<option value="gemini-2.5-pro-preview-tts">Gemini 2.5 Pro TTS (preview)</option>
+<option value="other">Other model ID...</option>
+</select><input id="modelOther" placeholder="Type a model ID" hidden style="margin-top:6px">
+<label class="chk"><input id="autoswitch" type="checkbox" checked> Switch to the next model when one hits its daily limit</label></div>
 <div><label for="gap">Wait between lines (seconds)</label><input id="gap" type="number" min="0" max="120" value="21"></div>
 <div style="grid-column:1/-1"><label for="style">Speaking style</label><input id="style" value="warm, friendly neighborhood guide; clear, unhurried, and proud of her community"></div>
 </div>
@@ -91,7 +99,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <button id="narr" type="button">Download narration.js</button>
 <span id="status" role="status"></span>
 </div>
-<p class="note">The free Google AI Studio plan allows only a few voice lines per minute and a limited number per day. The studio waits between lines, retries when Google says to slow down, and picks up where it stopped. If the daily limit is reached, press Generate all again tomorrow, or raise the limit in AI Studio. Takes are kept in this browser until you replace them. Edited text is marked; download narration.js with the ZIP so the bubble text matches the recording.</p>
+<p class="note">The free Google AI Studio plan allows only a few voice lines per minute and a limited number per day, counted separately for each model. When one model runs out, the studio moves to the next one on the list. The studio waits between lines, retries when Google says to slow down, and picks up where it stopped. If the daily limit is reached, press Generate all again tomorrow, or raise the limit in AI Studio. Takes are kept in this browser until you replace them. Edited text is marked; download narration.js with the ZIP so the bubble text matches the recording.</p>
 <div id="list"></div>
 </section>
 
@@ -113,12 +121,19 @@ const ORIG=Object.fromEntries(LINES.map(x=>[x.id,x.text]));
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const status=t=>{$('status').textContent=t};
 const store={get:k=>{try{return localStorage.getItem('wvs_'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('wvs_'+k,v)}catch(e){}}};
+const MODELS=[...document.querySelectorAll('#model option')].map(o=>o.value).filter(v=>v!=='other');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const spent=()=>{try{const o=JSON.parse(localStorage.getItem('wvs_spent')||'{}');return o.day===today()?o:{day:today(),m:[]}}catch(e){return {day:today(),m:[]}}};
+const markSpent=m=>{const o=spent();if(!o.m.includes(m))o.m.push(m);try{localStorage.setItem('wvs_spent',JSON.stringify(o))}catch(e){}};
+const curModel=()=>$('model').value==='other'?$('modelOther').value.trim():$('model').value;
+const nextModel=()=>{const used=spent().m;return MODELS.find(m=>!used.includes(m))||null};
 $('voice').innerHTML=VOICES.map(v=>`<option value="${v[0]}">${v[0]} (${v[1]})</option>`).join('');
-for(const k of ['voice','model','style','gap']){const v=store.get(k);if(v)$(k).value=v;$(k).addEventListener('change',()=>store.set(k,$(k).value))}
+for(const k of ['voice','model','modelOther','style','gap']){const v=store.get(k);if(v)$(k).value=v;$(k).addEventListener('change',()=>store.set(k,$(k).value))}
 let saved=null;try{saved=localStorage.getItem('wvs_key')||sessionStorage.getItem('wvs_key')}catch(e){}
 if(saved){$('key').value=saved;$('remember').checked=!!store.get('key')}
 const saveKey=()=>{try{const k=$('key').value.trim();sessionStorage.setItem('wvs_key',k);if($('remember').checked)localStorage.setItem('wvs_key',k);else localStorage.removeItem('wvs_key')}catch(e){}};
-$('key').addEventListener('change',saveKey);$('remember').addEventListener('change',saveKey);
+$('key').addEventListener('change',saveKey);
+const syncOther=()=>{$('modelOther').hidden=$('model').value!=='other'};$('model').addEventListener('change',syncOther);syncOther();$('remember').addEventListener('change',saveKey);
 for(const x of LINES){const t=store.get('text_'+x.id);if(t)x.text=t}
 
 /* IndexedDB for takes */
@@ -152,9 +167,9 @@ const wait=async(sec,why)=>{for(let t=Math.ceil(sec);t>0;t--){if(stopAll)return;
 class QuotaError extends Error{constructor(m,daily){super(m);this.daily=daily}}
 const retryDelay=j=>{const d=(j.error?.details||[]).find(x=>x.retryDelay);if(d){const m=/([\d.]+)s/.exec(d.retryDelay);if(m)return +m[1]}const m=/retry in ([\d.]+)s/i.exec(j.error?.message||'');return m?+m[1]:0};
 const isDaily=j=>/per[ _-]?day|PerDay|daily/i.test(JSON.stringify(j.error||{}));
-const gemini=async text=>{
+const gemini=async(text,model=curModel())=>{
   const key=$('key').value.trim();if(!key)throw new Error('Paste your Gemini API key first.');
-  const model=$('model').value.trim(),voice=$('voice').value,style=$('style').value.trim();
+  const voice=$('voice').value,style=$('style').value.trim();
   const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const bodies=[
     {contents:[{role:'user',parts:[{text,speech_metadata:{style}}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice}}}},
@@ -190,7 +205,7 @@ let html='',g='';for(const x of LINES){if(x.group!==g){g=x.group;html+=`<div cla
 $('list').innerHTML=html;
 const markDirty=x=>$('r-'+x.id).classList.toggle('dirty',x.text!==ORIG[x.id]);
 const takes={};
-const showTake=(id,t)=>{takes[id]=t;const a=$('a-'+id);a.src=URL.createObjectURL(t.blob);a.hidden=false;const tg=$('t-'+id);tg.className='tag ok';tg.textContent=t.source==='mic'?'Recorded take':'AI take: '+t.voice;document.querySelector(`[data-a=dl][data-id="${id}"]`).disabled=false};
+const showTake=(id,t)=>{takes[id]=t;const a=$('a-'+id);a.src=URL.createObjectURL(t.blob);a.hidden=false;const tg=$('t-'+id);tg.className='tag ok';tg.textContent=t.source==='mic'?'Recorded take':'AI take: '+t.voice+(t.model?', '+t.model:'');document.querySelector(`[data-a=dl][data-id="${id}"]`).disabled=false};
 for(const x of LINES){
   markDirty(x);
   $('x-'+x.id).addEventListener('input',e=>{x.text=e.target.value;store.set('text_'+x.id,x.text);markDirty(x)});
@@ -198,7 +213,7 @@ for(const x of LINES){
   fetch('audio/'+x.id+'.mp3',{method:'HEAD'}).then(r=>{if(r.ok){onSite[x.id]=1;if(!takes[x.id]){const tg=$('t-'+x.id);tg.className='tag site';tg.textContent='On the site'}}}).catch(()=>{});
 }
 const byId=id=>LINES.find(x=>x.id===id);
-const generate=async id=>{const x=byId(id);$('t-'+id).style.color='';status('Generating '+x.label+'...');const buf=await gemini(x.text);const t={blob:toMp3(buf),source:'ai',voice:$('voice').value,text:x.text,at:Date.now()};await putTake(id,t).catch(()=>{});showTake(id,t);status('Done: '+x.label)};
+const generate=async id=>{const x=byId(id);$('t-'+id).style.color='';status('Generating '+x.label+'...');const model=curModel();const buf=await gemini(x.text,model);const t={blob:toMp3(buf),source:'ai',voice:$('voice').value,model,text:x.text,at:Date.now()};await putTake(id,t).catch(()=>{});showTake(id,t);status('Done: '+x.label)};
 const download=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 
 /* Microphone */
@@ -230,7 +245,8 @@ $('genAll').addEventListener('click',async()=>{saveKey();stopAll=false;$('stop')
   const todo=LINES.filter(x=>!takes[x.id]);let n=0,failed=[];const gap=Math.max(0,+$('gap').value||0);
   for(let k=0;k<todo.length;k++){const x=todo[k];if(stopAll)break;
     try{await generate(x.id);n++}
-    catch(e){if(e instanceof QuotaError&&e.daily){tagErr(x.id,e.message);status(`Made ${n} lines. Google's daily limit is used up. Press Generate all again tomorrow to continue from ${x.label}.`);failed=null;break}
+    catch(e){if(e instanceof QuotaError&&e.daily&&$('model').value!=='other'){markSpent(curModel());const nx=$('autoswitch').checked&&nextModel();if(nx){$('model').value=nx;store.set('model',nx);status('Daily limit reached on this model. Switching to '+nx+'.');k--;await sleep(1500);continue}}
+      if(e instanceof QuotaError&&e.daily){tagErr(x.id,e.message);status(`Made ${n} lines. Every model has used its daily limit. Press Generate all again tomorrow to continue from ${x.label}.`);failed=null;break}
       tagErr(x.id,e.message);failed.push(x.label);if(/refused the key|Paste your/.test(e.message)){status(e.message);failed=null;break}}
     if(k<todo.length-1&&!stopAll)await wait(gap,`Made ${n} of ${todo.length}.`)}
   if(failed)status(stopAll?`Stopped. Made ${n} of ${todo.length}. Press Generate all to continue.`:`Made ${n} of ${todo.length} lines.`+(failed.length?` Not made: ${failed.join(', ')}. Hover "Failed" to see why, then press Generate all again.`:''));
