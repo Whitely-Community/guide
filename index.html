@@ -90,9 +90,13 @@ footer b{color:var(--gold)}
 @media(max-width:760px){.hero .wrap,.two,footer .wrap{grid-template-columns:minmax(0,1fr)}nav .wrap{gap:2px 14px}}
 @media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr);gap:4px}.bar{grid-template-columns:7em minmax(0,1fr) 3.4em}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:flow-root;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft);font-weight:400;font-size:14px}}
 
-.tl li,.card{cursor:pointer;transition:background .2s,border-color .2s}
+.tl li,.card,tr.talk{cursor:pointer;transition:background .2s,border-color .2s}
 .tl li:hover,.tl li:focus-visible,.tl li.on{background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .card:hover,.card:focus-visible,.card.on{border-color:var(--gold)}
+tr.talk:hover,tr.talk:focus-visible,tr.talk.on{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+#gv{position:absolute;top:8px;right:46px;min-height:32px;padding:4px 10px;border:2px solid var(--blue);border-radius:999px;background:#fff;color:var(--blue);font:600 13px "Source Sans 3",sans-serif;cursor:pointer}
+#gv[aria-pressed=true]{background:var(--blue);color:#fff}
+#gv:focus-visible{outline:2px solid var(--gold)}
 .tl li:focus-visible,.card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hint{display:inline-flex;align-items:center;gap:10px;margin-top:6px;background:none;border:2px solid var(--gold);color:#fff;font:600 16px "Source Sans 3",sans-serif;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
 .hint:hover,.hint:focus-visible{background:var(--gold);color:var(--blue)}
@@ -101,7 +105,7 @@ footer b{color:var(--gold)}
 #guide img{height:min(300px,42vh);width:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));pointer-events:auto}
 #bubble{position:relative;pointer-events:auto;width:min(340px,calc(100vw - 150px));margin-bottom:min(170px,22vh);background:#fff;color:#14202e;border:3px solid var(--blue);border-radius:16px;padding:14px 16px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:16px;line-height:1.45}
 #bubble::after{content:"";position:absolute;right:-14px;bottom:26px;border:12px solid transparent;border-left-color:var(--blue);border-right:0}
-#bubble b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif;color:var(--blue);margin-bottom:4px;padding-right:34px}
+#bubble b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif;color:var(--blue);margin-bottom:4px;padding-right:130px}
 #bubble p{margin:0;min-height:3em}
 #gx{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:none;font-size:24px;line-height:1;color:#4a5868;cursor:pointer;border-radius:50%}
 #gx:hover,#gx:focus-visible{background:#e8eef6}
@@ -333,7 +337,7 @@ footer b{color:var(--gold)}
 
 
 <div id="guide" aria-live="polite" hidden>
-<div id="bubble" role="dialog" aria-label="Guide"><button id="gx" type="button" aria-label="Close guide">&times;</button><b id="gt"></b><p id="gs"></p></div>
+<div id="bubble" role="dialog" aria-label="Guide"><button id="gx" type="button" aria-label="Close guide">&times;</button><button id="gv" type="button" aria-pressed="false">Voice off</button><b id="gt"></b><p id="gs"></p></div>
 <img id="gi" src="guide.webp" alt="Neighborhood guide character">
 </div>
 <script>
@@ -366,51 +370,74 @@ const S=[
 ["Muncie Journal: Women of Whitely Event Honors Black Women's Legacy (2026)","https://www.munciejournal.com/2026/01/women-of-whitely-event-honors-black-womens-legacy-and-leadership-in-muncie-feb-26/"]
 ];
 const esc=t=>t.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Guide character. Add poses here (greet, explain, point, wow) as image files, then set pose per story. */
-const POSES={default:'guide.webp',greet:'guide.webp',explain:'guide.webp',point:'guide.webp',wow:'guide.webp'};
+/* Guide character. Each pose is an image in poses/. Change a story's pose by editing the first word of its entry. */
+const POSES={default:'guide.webp',wave:'poses/wave.webp',present:'poses/present.webp',point:'poses/point.webp',surprised:'poses/surprised.webp',idea:'poses/idea.webp',palm:'poses/palm.webp',tablet:'poses/tablet.webp',think:'poses/think.webp',welcome:'poses/welcome.webp',hologram:'poses/hologram.webp',thumbs:'poses/thumbs.webp',magnify:'poses/magnify.webp',megaphone:'poses/megaphone.webp',clap:'poses/clap.webp'};
 const TL=[
-["explain","Gas changed everything. Once natural gas was found here in 1886, factories came looking for cheap fuel, and families followed from Ohio, Kentucky, the South, and beyond."],
-["point","Meet the Reaper King! William N. Whitely made harvesting machines. He and his brothers bought 1,200 acres across the White River and built a whole town around his factory."],
-["explain","Here is a twist. Whitely was planned for white workers only, but the lots did not sell. When they opened to Black buyers, families like the Gillenwaters made it home."],
-["point","See that brick schoolhouse? It went up around 1893, and by 1903 it had more students than any other township school outside Muncie. Today it is Shaffer Chapel."],
-["explain","As the neighborhood grew, Longfellow School opened just three blocks west in 1905. It is still the neighborhood school today."],
-["explain","In 1919 Muncie officially took Whitely into the city. Whitely Town became a Muncie neighborhood."],
+["idea","Gas changed everything. Once natural gas was found here in 1886, factories came looking for cheap fuel, and families followed from Ohio, Kentucky, the South, and beyond."],
+["present","Meet the Reaper King! William N. Whitely made harvesting machines. He and his brothers bought 1,200 acres across the White River and built a whole town around his factory."],
+["think","Here is a twist. Whitely was planned for white workers only, but the lots did not sell. When they opened to Black buyers, families like the Gillenwaters made it home."],
+["magnify","Look closely at that brick schoolhouse. It went up around 1893, and by 1903 it had more students than any other township school outside Muncie. Today it is Shaffer Chapel."],
+["palm","As the neighborhood grew, Longfellow School opened just three blocks west in 1905. It is still the neighborhood school today."],
+["present","In 1919 Muncie officially took Whitely into the city. Whitely Town became a Muncie neighborhood."],
 ["point","In 1928 the Shaffer Chapel congregation bought the empty schoolhouse for $3,500 and made it their church."],
-["wow","This is one of the hardest and bravest stories here. In 1930 Rev. J. E. Johnson brought home the bodies of two men lynched in Marion, and neighbors stood guard all night to protect them."],
-["wow","In the 1940s, city leaders reportedly wanted every Black resident of Muncie to live only in Whitely. The people here said no."],
-["greet","The Buley Center opened in 1974. Generations of kids have played, learned, and grown up there."],
-["explain","In 2009 Ball State and Whitely started teaching future teachers right here in the neighborhood. In 2011 they wrote a plan for Whitely's future together, and Shaffer Chapel was restored."],
-["wow","Our newest chapter! The Community Council bought an empty building in 2018, raised about $4 million, and broke ground on the Centennial Resource Hub in August 2026."]
+["surprised","This is one of the hardest and bravest stories here. In 1930 Rev. J. E. Johnson brought home the bodies of two men lynched in Marion, and neighbors stood guard all night to protect them."],
+["think","In the 1940s, city leaders reportedly wanted every Black resident of Muncie to live only in Whitely. The people here said no."],
+["welcome","The Buley Center opened in 1974. Generations of kids have played, learned, and grown up there."],
+["idea","In 2009 Ball State and Whitely started teaching future teachers right here in the neighborhood. In 2011 they wrote a plan for Whitely's future together, and Shaffer Chapel was restored."],
+["clap","Our newest chapter! The Community Council bought an empty building in 2018, raised about $4 million, and broke ground on the Centennial Resource Hub in August 2026."]
 ];
 const PL=[
-["point","Shaffer Chapel is a church, a museum, and a civil rights landmark, all in one old schoolhouse. Stop by to see photos and stories from Whitely families."],
-["wow","The Centennial Resource Hub will put food, a walk-in clinic, classes, and job help under one roof, right in the neighborhood."],
-["greet","Looking for after-school fun? The Buley Center has music, karate, dance, and sports, and it has served Whitely kids since 1974."],
+["magnify","Shaffer Chapel is a church, a museum, and a civil rights landmark, all in one old schoolhouse. Stop by to see photos and stories from Whitely families."],
+["hologram","The Centennial Resource Hub will put food, a walk-in clinic, classes, and job help under one roof, right in the neighborhood."],
+["thumbs","Looking for after-school fun? The Buley Center has music, karate, dance, and sports, and it has served Whitely kids since 1974."],
 ["point","McCulloch Park was once Woods Park. It is named for George McCulloch, the friend who pointed the Whitely brothers to Muncie. Come to Juneteenth here every June!"],
-["explain","Longfellow Elementary has been the neighborhood school since 1905. Neighbors have even walked and biked kids to school together."],
-["greet","Churches have always been gathering places here, from neighborhood meetings at Union Missionary Baptist to the food pantry at Harvest Christian Fellowship."]
+["palm","Longfellow Elementary has been the neighborhood school since 1905. Neighbors have even walked and biked kids to school together."],
+["welcome","Churches have always been gathering places here, from neighborhood meetings at Union Missionary Baptist to the food pantry at Harvest Christian Fellowship."]
 ];
 const BS=[
-["explain","Future teachers from Ball State learn by joining neighborhood life, with Whitely mentors guiding them. The program started here in 2009."],
-["point","In 2011 Ball State students sat down with neighbors to write the Whitely Neighborhood Action Plan. It still guides the Council's work."],
-["greet","Women of Whitely celebrated the educators, activists, and faith leaders who shaped this neighborhood."],
-["explain","Want to dig deeper? Old photos, The Muncie Times, and the Shaffer Chapel collection are all online for you to explore."]
+["idea","Future teachers from Ball State learn by joining neighborhood life, with Whitely mentors guiding them. The program started here in 2009."],
+["tablet","In 2011 Ball State students sat down with neighbors to write the Whitely Neighborhood Action Plan. It still guides the Council's work."],
+["clap","Women of Whitely celebrated the educators, activists, and faith leaders who shaped this neighborhood."],
+["magnify","Want to dig deeper? Old photos, The Muncie Times, and the Shaffer Chapel collection are all online for you to explore."]
 ];
-const G=document.getElementById('guide'),GI=document.getElementById('gi'),GT=document.getElementById('gt'),GS=document.getElementById('gs');
+const RS=[
+["tablet","The food pantry has been open on the third Thursday of each month. Call ahead, since it is moving to the new Resource Hub."],
+["hologram","A walk-in clinic from Open Door Health Services is planned right here at the Resource Hub."],
+["thumbs","Kids can head to the Buley Center for music, sports, and homework help."],
+["tablet","Thinking about buying a home or starting a business? Counseling and business help are planned at the Hub."],
+["idea","Want to lead? The Muncie Action Plan runs a neighborhood conference and a leadership academy every year."]
+];
+const EV=[
+["megaphone","Juneteenth Muncie fills McCulloch Park every June with music, food, and family fun. It is free!"],
+["clap","On August 22, 2026, neighbors broke ground on the Centennial Resource Hub. A big day for Whitely!"],
+["megaphone","Women of Whitely shared photos and stories of the Black women who shaped our neighborhood."],
+["magnify","History Bites at Minnetrista dug into the history and cultural wealth of Whitely."],
+["thumbs","Every spring and fall, neighbors team up to clean up Whitely. We even won a Trash Trophy!"]
+];
+const G=document.getElementById('guide'),GI=document.getElementById('gi'),GT=document.getElementById('gt'),GS=document.getElementById('gs'),GV=document.getElementById('gv');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let timer=0,hideT=0,cur=null,pinned=false;
+const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+let timer=0,hideT=0,cur=null,pinned=false,last='',voiceOn=false,loaded=false;
+try{voiceOn=TTS&&localStorage.getItem('whitelyVoice')==='on'}catch(e){}
+const pickVoice=()=>{const v=speechSynthesis.getVoices().filter(x=>/^en[-_]US/i.test(x.lang));return v.find(x=>/Samantha|Aria|Jenny|Google US English|Zira|Ava|Allison/i.test(x.name))||v[0]||null};
+const speak=t=>{if(!TTS||!voiceOn)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=1;const v=pickVoice();if(v)u.voice=v;speechSynthesis.speak(u)};
+const hush=()=>{if(TTS)speechSynthesis.cancel()};
+const setVoiceBtn=()=>{GV.textContent=voiceOn?'Voice on':'Voice off';GV.setAttribute('aria-pressed',voiceOn)};
+if(!TTS)GV.hidden=true;else setVoiceBtn();
+GV.addEventListener('click',()=>{voiceOn=!voiceOn;try{localStorage.setItem('whitelyVoice',voiceOn?'on':'off')}catch(e){}setVoiceBtn();voiceOn?speak(last):hush()});
+const preload=()=>{if(loaded)return;loaded=true;Object.values(POSES).forEach(s=>{const i=new Image();i.src=s})};
 const pose=k=>{GI.src=POSES[k]||POSES.default};
 const say=(title,text,k)=>{
-  clearInterval(timer);clearTimeout(hideT);G.hidden=false;pose(k);GT.textContent=title;
-  requestAnimationFrame(()=>G.classList.add('show'));
+  preload();clearInterval(timer);clearTimeout(hideT);G.hidden=false;pose(k);GT.textContent=title;last=text;
+  requestAnimationFrame(()=>G.classList.add('show'));speak(text);
   if(RM){GS.textContent=text;return}
   let n=0;GS.textContent='';timer=setInterval(()=>{n+=2;GS.textContent=text.slice(0,n);if(n>=text.length)clearInterval(timer)},18);
 };
-const hide=()=>{clearInterval(timer);G.classList.remove('show');if(cur)cur.classList.remove('on');cur=null;pinned=false};
-const titleOf=el=>{const y=el.querySelector('.yr'),h=el.querySelector('h3');return y?y.textContent:h?h.textContent:'Whitely'};
+const hide=()=>{clearInterval(timer);hush();G.classList.remove('show');if(cur)cur.classList.remove('on');cur=null;pinned=false};
+const titleOf=el=>{const y=el.querySelector('.yr'),h=el.querySelector('h3');return y?y.textContent:h?h.textContent:el.cells?el.cells[0].textContent:'Whitely'};
 const bind=(els,data)=>els.forEach((el,i)=>{
   const d=data[i];if(!d)return;
-  el.tabIndex=0;el.setAttribute('aria-label',titleOf(el)+'. Press Enter to hear the guide.');
+  el.tabIndex=0;el.classList.add('talk');el.setAttribute('aria-label',titleOf(el)+'. Press Enter to hear the guide.');
   const open=()=>{if(cur&&cur!==el)cur.classList.remove('on');cur=el;el.classList.add('on');say(titleOf(el),d[1],d[0])};
   el.addEventListener('mouseenter',()=>{if(matchMedia('(hover:hover)').matches&&!pinned)open()});
   el.addEventListener('mouseleave',()=>{if(!pinned)hideT=setTimeout(hide,700)});
@@ -420,11 +447,13 @@ const bind=(els,data)=>els.forEach((el,i)=>{
 bind([...document.querySelectorAll('#history .tl li')],TL);
 bind([...document.querySelectorAll('#places .card')],PL);
 bind([...document.querySelectorAll('#bsu .card')],BS);
+bind([...document.querySelectorAll('#resources tbody tr')],RS);
+bind([...document.querySelectorAll('#events tbody tr')],EV);
 G.addEventListener('mouseenter',()=>clearTimeout(hideT));
 G.addEventListener('mouseleave',()=>{if(!pinned)hideT=setTimeout(hide,700)});
 document.getElementById('gx').addEventListener('click',hide);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
-document.getElementById('meet').addEventListener('click',()=>{pinned=true;say('Welcome to Whitely!','Hi, neighbor! Point at or tap any year in our history, or any place card, and I will tell you the story behind it.','greet');document.getElementById('history').scrollIntoView({behavior:RM?'auto':'smooth'})});
+document.getElementById('meet').addEventListener('click',()=>{pinned=true;say('Welcome to Whitely!','Hi, neighbor! Point at or tap any year in our history, any place, or any event, and I will tell you the story behind it. Turn on my voice if you would like me to read aloud.','wave');document.getElementById('history').scrollIntoView({behavior:RM?'auto':'smooth'})});
 
 document.getElementById('src').innerHTML=S.map((s,i)=>`<li id="s${i+1}">${esc(s[0])}. <a href="${esc(s[1])}">${esc(s[1].replace(/^https?:\/\//,''))}</a></li>`).join('');
 }
