@@ -75,6 +75,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <div><label for="key">Gemini API key</label><input id="key" type="password" autocomplete="off" placeholder="Paste your key from aistudio.google.com"><label class="chk"><input id="remember" type="checkbox"> Remember on this device</label></div>
 <div><label for="voice">Voice</label><select id="voice"></select></div>
 <div><label for="model">Model</label><input id="model" value="gemini-3.8-flash-tts"></div>
+<div><label for="gap">Wait between lines (seconds)</label><input id="gap" type="number" min="0" max="120" value="21"></div>
 <div style="grid-column:1/-1"><label for="style">Speaking style</label><input id="style" value="warm, friendly neighborhood guide; clear, unhurried, and proud of her community"></div>
 </div>
 <p class="note">Your key stays in this browser only. It is sent straight to Google and is never saved to the website or GitHub. Each line you generate uses your Google AI Studio quota.</p>
@@ -90,7 +91,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <button id="narr" type="button">Download narration.js</button>
 <span id="status" role="status"></span>
 </div>
-<p class="note">Takes are kept in this browser until you replace them. Edited text is marked; download narration.js with the ZIP so the bubble text matches the recording.</p>
+<p class="note">The free Google AI Studio plan allows only a few voice lines per minute and a limited number per day. The studio waits between lines, retries when Google says to slow down, and picks up where it stopped. If the daily limit is reached, press Generate all again tomorrow, or raise the limit in AI Studio. Takes are kept in this browser until you replace them. Edited text is marked; download narration.js with the ZIP so the bubble text matches the recording.</p>
 <div id="list"></div>
 </section>
 
@@ -113,7 +114,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const status=t=>{$('status').textContent=t};
 const store={get:k=>{try{return localStorage.getItem('wvs_'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('wvs_'+k,v)}catch(e){}}};
 $('voice').innerHTML=VOICES.map(v=>`<option value="${v[0]}">${v[0]} (${v[1]})</option>`).join('');
-for(const k of ['voice','model','style']){const v=store.get(k);if(v)$(k).value=v;$(k).addEventListener('change',()=>store.set(k,$(k).value))}
+for(const k of ['voice','model','style','gap']){const v=store.get(k);if(v)$(k).value=v;$(k).addEventListener('change',()=>store.set(k,$(k).value))}
 let saved=null;try{saved=localStorage.getItem('wvs_key')||sessionStorage.getItem('wvs_key')}catch(e){}
 if(saved){$('key').value=saved;$('remember').checked=!!store.get('key')}
 const saveKey=()=>{try{const k=$('key').value.trim();sessionStorage.setItem('wvs_key',k);if($('remember').checked)localStorage.setItem('wvs_key',k);else localStorage.removeItem('wvs_key')}catch(e){}};
@@ -145,6 +146,12 @@ const toMp3=buf=>{
 };
 
 /* Gemini TTS */
+const sleep=ms=>new Promise(z=>setTimeout(z,ms));
+let stopAll=false;
+const wait=async(sec,why)=>{for(let t=Math.ceil(sec);t>0;t--){if(stopAll)return;status(`${why} Waiting ${t} s...`);await sleep(1000)}};
+class QuotaError extends Error{constructor(m,daily){super(m);this.daily=daily}}
+const retryDelay=j=>{const d=(j.error?.details||[]).find(x=>x.retryDelay);if(d){const m=/([\d.]+)s/.exec(d.retryDelay);if(m)return +m[1]}const m=/retry in ([\d.]+)s/i.exec(j.error?.message||'');return m?+m[1]:0};
+const isDaily=j=>/per[ _-]?day|PerDay|daily/i.test(JSON.stringify(j.error||{}));
 const gemini=async text=>{
   const key=$('key').value.trim();if(!key)throw new Error('Paste your Gemini API key first.');
   const model=$('model').value.trim(),voice=$('voice').value,style=$('style').value.trim();
@@ -155,19 +162,26 @@ const gemini=async text=>{
   ];
   let last='';
   for(const body of bodies){
-    for(let attempt=0;attempt<2;attempt++){
-      const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
-      if(r.status===429&&attempt===0){status('Google asked us to slow down. Waiting 20 seconds...');await new Promise(z=>setTimeout(z,20000));continue}
-      const j=await r.json().catch(()=>({}));
-      if(r.ok){const p=j.candidates?.[0]?.content?.parts?.find(x=>x.inlineData||x.inline_data);const d=p&&(p.inlineData||p.inline_data);if(d)return toBuffer(b64(d.data),d.mimeType||d.mime_type);last='No audio came back.';break}
+    for(let attempt=0;attempt<6;attempt++){
+      if(stopAll)throw new Error('Stopped.');
+      let r,j={};
+      try{r=await fetch(url,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});j=await r.json().catch(()=>({}))}
+      catch(e){last='Network error: '+e.message;await wait(5*(attempt+1),'Connection problem.');continue}
+      if(r.ok){const p=j.candidates?.[0]?.content?.parts?.find(x=>x.inlineData||x.inline_data);const d=p&&(p.inlineData||p.inline_data);if(d)return toBuffer(b64(d.data),d.mimeType||d.mime_type);last='No audio came back ('+(j.candidates?.[0]?.finishReason||'empty')+').';await wait(3,'Empty reply.');continue}
       last=j.error?.message||('HTTP '+r.status);
       if(r.status===401||r.status===403)throw new Error('Google refused the key: '+last);
+      if(r.status===429){
+        if(isDaily(j))throw new QuotaError('Daily limit reached: '+last,true);
+        const sec=retryDelay(j)||Math.min(60,15*(attempt+1));
+        await wait(sec+1,'Google asked us to slow down.');continue}
+      if(r.status>=500){await wait(5*(attempt+1),'Google is busy.');continue}
       break;
     }
+    if(/quota|exhaust/i.test(last))throw new QuotaError(last,isDaily({error:{message:last}}));
   }
   throw new Error(last);
 };
-
+const tagErr=(id,msg)=>{const tg=$('t-'+id);tg.className='tag';tg.style.color='var(--rec)';tg.textContent='Failed';tg.title=msg};
 /* Cue sheet */
 const onSite={};
 const row=x=>`<div class="line" id="r-${x.id}"><div><div class="lab"><b>${esc(x.label)}</b><code>${x.id}.mp3</code><span class="tag" id="t-${x.id}">No take yet</span><span class="edited">Text edited</span></div><textarea id="x-${x.id}" aria-label="Script for ${esc(x.label)}">${esc(x.text)}</textarea></div>
@@ -184,7 +198,7 @@ for(const x of LINES){
   fetch('audio/'+x.id+'.mp3',{method:'HEAD'}).then(r=>{if(r.ok){onSite[x.id]=1;if(!takes[x.id]){const tg=$('t-'+x.id);tg.className='tag site';tg.textContent='On the site'}}}).catch(()=>{});
 }
 const byId=id=>LINES.find(x=>x.id===id);
-const generate=async id=>{const x=byId(id);status('Generating '+x.label+'...');const buf=await gemini(x.text);const t={blob:toMp3(buf),source:'ai',voice:$('voice').value,text:x.text,at:Date.now()};await putTake(id,t).catch(()=>{});showTake(id,t);status('Done: '+x.label)};
+const generate=async id=>{const x=byId(id);$('t-'+id).style.color='';status('Generating '+x.label+'...');const buf=await gemini(x.text);const t={blob:toMp3(buf),source:'ai',voice:$('voice').value,text:x.text,at:Date.now()};await putTake(id,t).catch(()=>{});showTake(id,t);status('Done: '+x.label)};
 const download=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 
 /* Microphone */
@@ -202,21 +216,25 @@ const startRec=async(id,btn)=>{
 $('list').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
   try{
-    if(a==='gen'){b.disabled=true;await generate(id)}
+    if(a==='gen'){stopAll=false;b.disabled=true;await generate(id)}
     else if(a==='rec'){if(mr&&recId===id){mr.stop()}else if(!mr){await startRec(id,b)}}
     else if(a==='dl'){if(takes[id])download(takes[id].blob,id+'.mp3')}
     else if(a==='site'){const au=new Audio('audio/'+id+'.mp3');au.onerror=()=>status('No file on the site yet for '+id);au.play().catch(()=>{})}
   }catch(err){status(err.message)}finally{if(a==='gen')b.disabled=false}
 });
 
-$('preview').addEventListener('click',async()=>{const b=$('preview');b.disabled=true;saveKey();
+$('preview').addEventListener('click',async()=>{const b=$('preview');b.disabled=true;saveKey();stopAll=false;
   try{status('Making a preview...');const buf=await gemini(LINES[0].text);const pv=$('pv');pv.src=URL.createObjectURL(toMp3(buf));pv.hidden=false;pv.play().catch(()=>{});status('Preview ready.')}catch(e){status(e.message)}b.disabled=false});
 
-let stopAll=false;
 $('genAll').addEventListener('click',async()=>{saveKey();stopAll=false;$('stop').disabled=false;$('genAll').disabled=true;
-  const todo=LINES.filter(x=>!takes[x.id]);let n=0;
-  for(const x of todo){if(stopAll)break;try{await generate(x.id);n++}catch(e){status(e.message);break}await new Promise(z=>setTimeout(z,1500))}
-  status(`Generated ${n} of ${todo.length} missing lines.`);$('stop').disabled=true;$('genAll').disabled=false});
+  const todo=LINES.filter(x=>!takes[x.id]);let n=0,failed=[];const gap=Math.max(0,+$('gap').value||0);
+  for(let k=0;k<todo.length;k++){const x=todo[k];if(stopAll)break;
+    try{await generate(x.id);n++}
+    catch(e){if(e instanceof QuotaError&&e.daily){tagErr(x.id,e.message);status(`Made ${n} lines. Google's daily limit is used up. Press Generate all again tomorrow to continue from ${x.label}.`);failed=null;break}
+      tagErr(x.id,e.message);failed.push(x.label);if(/refused the key|Paste your/.test(e.message)){status(e.message);failed=null;break}}
+    if(k<todo.length-1&&!stopAll)await wait(gap,`Made ${n} of ${todo.length}.`)}
+  if(failed)status(stopAll?`Stopped. Made ${n} of ${todo.length}. Press Generate all to continue.`:`Made ${n} of ${todo.length} lines.`+(failed.length?` Not made: ${failed.join(', ')}. Hover "Failed" to see why, then press Generate all again.`:''));
+  $('stop').disabled=true;$('genAll').disabled=false});
 $('stop').addEventListener('click',()=>{stopAll=true;status('Stopping after this line...')});
 
 const narrJs=()=>'/* Narration for the Whitely guide. Shared by index.html and studio.html.\n   Edit text here; then re-record that line in the studio. Audio files live in audio/<id>.mp3 */\nwindow.WHITELY_LINES='+JSON.stringify(LINES.map(({id,group,label,pose,text})=>({id,group,label,pose,text})),null,1)+';\n';
