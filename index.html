@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whitely Community Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday civic guide, warm and proud, plain words
+   IDEA an Indiana state historical marker: deep blue plate, gold lettering, facts with a citation
+   PICTURE a layered dusk scene of Whitely: Shaffer Chapel's brick schoolhouse, homes, trees, the White River, gas boom stacks far off
+   COLOUR marker blue ground band, gold accent, brick red support, white page
+   TYPE Barlow Condensed for marker lettering, Source Sans 3 for text
+   LAYOUT blue title band with key figures, full-bleed scene under it; sections in two columns, stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1724);--ink:light-dark(#14202e,#e9eef4);--soft:light-dark(#4a5868,#a9b6c4);--blue:#123a63;--blue2:light-dark(#e8eef6,#132a44);--gold:#f2b632;--goldInk:light-dark(#8a5d00,#f2c45a);--brick:light-dark(#a3402e,#d0705c);--line:light-dark(#d8dee6,#26394f);--card:light-dark(#f5f7fa,#112032)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--gold);text-underline-offset:3px}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,4.4vw,46px);font-weight:700;margin-bottom:10px}
+h3{font-size:24px;font-weight:600}
+p{margin:0 0 12px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(32px,4.5vw,68px) max(5vw,16px)}
+.alt{background:var(--blue2)}
+.lede{color:var(--soft);max-width:66ch;margin-bottom:26px}
+sup a{font-size:12px;text-decoration:none;color:var(--goldInk);font-weight:700;padding:0 1px}
+nav{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;border-bottom:3px solid var(--gold)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:10px max(5vw,16px)}
+nav b{font:700 22px "Barlow Condensed",sans-serif;color:var(--gold);margin-right:auto}
+nav a{color:#fff;text-decoration:none;font-size:15px;padding:6px 0}
+nav a:hover,nav a:focus-visible{color:var(--gold)}
+.hero{background:var(--blue);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 48px;padding:clamp(32px,5vw,64px) max(5vw,16px) 30px;align-items:end}
+.hero h1{font-size:clamp(46px,7vw,84px);font-weight:700;color:var(--gold)}
+.hero .sub{font:600 clamp(20px,2.4vw,26px)/1.2 "Barlow Condensed",sans-serif;margin:8px 0 14px;color:#fff}
+.hero p{color:#d6e2ef;max-width:60ch}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:rgba(242,182,50,.5);border:2px solid var(--gold)}
+.figs div{background:var(--blue);padding:14px 16px}
+.figs strong{display:block;font:700 clamp(30px,3.6vw,42px)/1 "Barlow Condensed",sans-serif;color:var(--gold);white-space:nowrap}
+.figs span{font-size:14px;color:#d6e2ef;line-height:1.3;display:block;margin-top:4px}
+.scene{display:block;width:100%;height:clamp(220px,30vw,380px);background:#1d4e7e}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px}
+.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--gold)}
+.tl li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:16px;padding:12px 0 12px 18px;border-bottom:1px solid var(--line)}
+.tl .yr{font:700 26px/1 "Barlow Condensed",sans-serif;color:var(--brick);white-space:nowrap}
+.marker{background:var(--blue);color:#fff;border:3px solid var(--gold);border-radius:14px 14px 4px 4px;padding:26px 26px 22px;position:sticky;top:90px}
+.marker h3{color:var(--gold);font-size:30px;text-align:center;margin-bottom:12px}
+.marker p{color:#e4ecf5;font-size:16px}
+.marker small{display:block;color:#b9c9da;font-size:13px;text-align:center;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.card h3{margin-bottom:6px}
+.card .meta{font-size:14px;color:var(--soft);margin-bottom:8px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--brick);margin-bottom:4px}
+.bars{display:grid;gap:10px;margin:8px 0 14px}
+.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:22px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--blue)}
+:root[data-theme=dark] .bar i b{background:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i b{background:var(--gold)}}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.money{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px;margin:6px 0 18px}
+.money div{border-top:3px solid var(--brick);padding-top:8px}
+.money strong{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.money span{font-size:14px;color:var(--soft)}
+.prog{height:16px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 4px}
+.prog b{display:block;height:100%;width:84%;background:linear-gradient(90deg,var(--brick),var(--gold))}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td:first-child{font-weight:600}
+.note{font-size:14px;color:var(--soft)}
+.src{columns:2 340px;column-gap:40px;padding-left:1.6em;font-size:15px}
+.src li{break-inside:avoid;margin-bottom:8px}
+.src a{overflow-wrap:anywhere}
+footer{background:var(--blue);color:#d6e2ef;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px}
+footer b{color:var(--gold)}
+#flame1,#flame2{transform-origin:center bottom;transform-box:fill-box;animation:flick 2.6s ease-in-out infinite alternate}
+#flame2{animation-delay:-1.3s}
+@keyframes flick{from{transform:scaleY(.85)}to{transform:scaleY(1.12)}}
+@media(prefers-reduced-motion:reduce){#flame1,#flame2{animation:none}html{scroll-behavior:auto}}
+@media(max-width:900px){.marker{position:static}}
+@media(max-width:760px){.hero .wrap,.two,footer .wrap{grid-template-columns:minmax(0,1fr)}nav .wrap{gap:2px 14px}}
+@media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr);gap:4px}.bar{grid-template-columns:7em minmax(0,1fr) 3.4em}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0;display:flow-root;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft);font-weight:400;font-size:14px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<nav><div class="wrap">
+<b>Whitely</b>
+<a href="#history">History</a>
+<a href="#places">Places</a>
+<a href="#people">Community</a>
+<a href="#progress">Revitalization</a>
+<a href="#bsu">Ball State</a>
+<a href="#resources">Resources</a>
+<a href="#events">Events</a>
+<a href="#sources">Sources</a>
+</div></nav>
+
+<header class="hero">
+<div class="wrap">
+<div>
+<h1>Whitely, Muncie</h1>
+<div class="sub">A historic Black neighborhood on Muncie's northeast side, founded in the gas boom of the 1890s</div>
+<p>Whitely began as a factory town across the White River and grew into the heart of Muncie's African American community. Its churches, community council, and neighbors have carried it through segregation, disinvestment, and renewal. This guide gathers what is publicly known about Whitely in one place, with a source for every fact.</p>
+</div>
+<div class="figs" aria-label="Whitely at a glance">
+<div><strong>1890s</strong><span>Whitely Town founded by William N. Whitely<sup><a href="#s1">1</a></sup></span></div>
+<div><strong>~3,000</strong><span>residents served by the Community Council<sup><a href="#s4">4</a></sup></span></div>
+<div><strong>c. 1893</strong><span>Shaffer Chapel building, Muncie's oldest standing public school building<sup><a href="#s7">7</a></sup></span></div>
+<div><strong>60 yrs</strong><span>of the Whitely Community Council<sup><a href="#s4">4</a></sup></span></div>
+</div>
+</div>
+<svg class="scene" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Illustration of Whitely at dusk: Shaffer Chapel's brick schoolhouse with its bell tower, houses, trees, and distant gas boom smokestacks">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a63"/><stop offset=".75" stop-color="#3d6f9e"/><stop offset="1" stop-color="#e9a94b"/></linearGradient>
+<linearGradient id="riv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b5f8f"/><stop offset="1" stop-color="#5b8fbf"/></linearGradient>
+<g id="house"><path d="M0 40 L32 12 L64 40 Z" fill="#6b2f26"/><path d="M32 12 L64 40 L58 40 L32 17 Z" fill="#4c1f19"/><rect x="5" y="40" width="54" height="40" fill="#e7dccb"/><rect x="40" y="40" width="19" height="40" fill="#cfc1aa"/><rect x="12" y="50" width="12" height="13" fill="#f5c766"/><rect x="40" y="56" width="11" height="24" fill="#6b4a33"/></g>
+<g id="tree"><rect x="-4" y="40" width="8" height="34" fill="#3b2a1f"/><circle cx="0" cy="26" r="28" fill="#2f5e3a"/><circle cx="-10" cy="16" r="16" fill="#3e7448"/><circle cx="12" cy="34" r="16" fill="#25492e"/></g>
+</defs>
+<rect width="1200" height="380" fill="url(#sky)"/>
+<circle cx="1010" cy="250" r="46" fill="#f6d27a" opacity=".85"/>
+<g fill="#6f8fb0" opacity=".75">
+<rect x="120" y="150" width="22" height="140"/><rect x="170" y="175" width="18" height="115"/><rect x="90" y="225" width="180" height="70"/><rect x="200" y="205" width="60" height="30"/>
+</g>
+<path id="flame1" d="M131 150 q-9 -16 0 -30 q9 14 0 30z" fill="#f2b632"/>
+<path id="flame2" d="M179 175 q-8 -14 0 -26 q8 12 0 26z" fill="#f2b632"/>
+<path d="M0 300 Q300 270 600 290 T1200 285 V380 H0Z" fill="#2c5233"/>
+<path d="M0 340 Q200 320 380 335 Q320 360 0 380Z" fill="url(#riv)"/>
+<use href="#tree" x="330" y="230"/><use href="#tree" x="1120" y="226" transform="translate(1120 226) scale(1.2) translate(-1120 -226)"/>
+<use href="#house" x="380" y="242"/><use href="#house" x="460" y="250"/><use href="#house" x="1000" y="246"/>
+<g transform="translate(600 140)">
+<rect x="0" y="80" width="300" height="140" fill="#a3402e"/>
+<rect x="200" y="80" width="100" height="140" fill="#7e2f22"/>
+<path d="M-12 82 L150 10 L312 82 Z" fill="#3a2b2a"/>
+<path d="M150 10 L312 82 L290 82 L150 20Z" fill="#251b1a"/>
+<rect x="128" y="-40" width="44" height="64" fill="#e8dcc7"/><rect x="158" y="-40" width="14" height="64" fill="#c9b99e"/>
+<path d="M120 -40 L150 -78 L180 -40Z" fill="#3a2b2a"/>
+<path d="M140 -6 a10 10 0 0 1 20 0 v18 h-20z" fill="#123a63"/>
+<g fill="#f5c766"><path d="M30 120 a14 14 0 0 1 28 0 v44 h-28z"/><path d="M82 120 a14 14 0 0 1 28 0 v44 h-28z"/><path d="M190 120 a14 14 0 0 1 28 0 v44 h-28z"/><path d="M242 120 a14 14 0 0 1 28 0 v44 h-28z"/></g>
+<path d="M132 160 a18 18 0 0 1 36 0 v60 h-36z" fill="#4a2a1c"/>
+<rect x="-4" y="216" width="308" height="8" fill="#5a4a3e"/>
+</g>
+<use href="#tree" x="560" y="262"/><use href="#tree" x="940" y="258"/>
+<rect x="250" y="318" width="10" height="26" fill="#d9d2c0"/><rect x="232" y="296" width="46" height="26" rx="3" fill="#123a63" stroke="#f2b632" stroke-width="2"/>
+</svg>
+</header>
+
+<section class="band" id="history"><div class="wrap two">
+<div>
+<h2>From factory town to the heart of Black Muncie</h2>
+<p class="lede">Whitely's story runs from Indiana's natural gas boom through the civil rights era to today's neighborhood-led renewal.</p>
+<ol class="tl">
+<li><span class="yr">1886</span><span>Natural gas is discovered near Muncie. Cheap fuel draws factories and workers from Ohio, Kentucky, New York, Tennessee, and North Carolina.<sup><a href="#s3">3</a></sup></span></li>
+<li><span class="yr">Early 1890s</span><span>Ohio inventor William Needham Whitely, the "Reaper King," and his brothers Burt and Amos buy 1,200 acres of the Wysor tract, build a railroad over the White River, and found Whitely Town around the William N. Whitely Harvesting Machine Company. Its site is now East Central Recycling.<sup><a href="#s1">1</a></sup></span></li>
+<li><span class="yr">1890s</span><span>Planned as a white-only factory town, the land sells slowly, and developers open lots to African American buyers. Black families such as Jacob and Annie Gillenwater settle there; Jacob works at Hemingray Glass.<sup><a href="#s2">2</a></sup><sup><a href="#s3">3</a></sup></span></li>
+<li><span class="yr">c. 1893</span><span>The Whitely District 14 schoolhouse is built on land given by the Whitely Land Company. By 1903 it enrolls more students than any Center Township school outside Muncie.<sup><a href="#s7">7</a></sup><sup><a href="#s8">8</a></sup></span></li>
+<li><span class="yr">1905</span><span>Longfellow School opens three blocks west and becomes the neighborhood's main school.<sup><a href="#s8">8</a></sup></span></li>
+<li><span class="yr">1919</span><span>The City of Muncie absorbs Whitely.<sup><a href="#s8">8</a></sup></span></li>
+<li><span class="yr">1928</span><span>Shaffer Chapel AME Church buys the old schoolhouse from the school board for $3,500.<sup><a href="#s8">8</a></sup></span></li>
+<li><span class="yr">1930</span><span>After the Marion lynchings, Rev. J. E. Johnson brings the victims' bodies to Shaffer Chapel. Whitely residents keep an all-night watch to protect them.<sup><a href="#s7">7</a></sup><sup><a href="#s9">9</a></sup></span></li>
+<li><span class="yr">1940s</span><span>City leaders reportedly propose confining all of Muncie's Black residents to Whitely. Residents refuse.<sup><a href="#s2">2</a></sup></span></li>
+<li><span class="yr">1974</span><span>The Roy C. Buley Community Center opens and becomes a central Whitely institution.<sup><a href="#s10">10</a></sup></span></li>
+<li><span class="yr">2009 to 2011</span><span>Ball State and Whitely launch Schools Within the Context of Community, then write the Whitely Neighborhood Action Plan together.<sup><a href="#s1">1</a></sup><sup><a href="#s14">14</a></sup> Shaffer Chapel is restored in 2011.<sup><a href="#s8">8</a></sup></span></li>
+<li><span class="yr">2018 to 2026</span><span>The Community Council buys 1208 E. Centennial Ave. and raises $4 million toward the Centennial Resource Hub, breaking ground in August 2026.<sup><a href="#s4">4</a></sup><sup><a href="#s5">5</a></sup></span></li>
+</ol>
+</div>
+<aside>
+<div class="marker">
+<h3>Shaffer Chapel African Methodist Episcopal Church</h3>
+<p>Built about 1893, the building is Muncie's oldest standing public school building. The congregation bought it around 1928. In August 1930 it became a gathering point when the bodies of two African American men lynched in Marion were brought here to be embalmed by the church's pastor, J. E. Johnson, a mortician.</p>
+<p>1501 E. Highland Ave., three blocks east of McCulloch Park.</p>
+<small>Paraphrase of the state historical marker erected in 1996 by the Indiana Historical Bureau and Delaware County Historical Alliance<sup><a href="#s7">7</a></sup></small>
+</div>
+</aside>
+</div></section>
+
+<section class="band alt" id="places"><div class="wrap">
+<h2>Places that hold the neighborhood together</h2>
+<p class="lede">Landmarks, gathering spots, and institutions named in public sources. Addresses are listed where a source gives one.</p>
+<div class="grid">
+<div class="card"><span class="tag">Landmark and museum</span><h3>Shaffer Chapel and Museum</h3><div class="meta">1501 E. Highland Ave.</div><p>The 1890s Whitely schoolhouse, now a church sanctuary and museum of Black history from Whitely families. Its outdoor display, The Mantle of Leadership, honors Rev. Dorothea Norwood, the first woman to pastor the church, Rev. Johnson, and Bishop C. T. Shaffer.<sup><a href="#s7">7</a></sup><sup><a href="#s9">9</a></sup><sup><a href="#s16">16</a></sup></p></div>
+<div class="card"><span class="tag">Community hub, opening in phases</span><h3>Centennial Resource Hub</h3><div class="meta">1208 E. Centennial Ave.</div><p>A 3.6-acre site with three buildings being turned into a one-stop center: food pantry and kitchen, an Open Door Health Services walk-in clinic, education space, and help with jobs, money, and homeownership.<sup><a href="#s4">4</a></sup><sup><a href="#s5">5</a></sup><sup><a href="#s6">6</a></sup></p></div>
+<div class="card"><span class="tag">Youth center</span><h3>Roy C. Buley Center</h3><div class="meta">1111 N. Penn St.</div><p>Serving Whitely since 1974 with after-school, recreation, and enrichment programs. It is now a unit of the Boys and Girls Club of Muncie, with modern band, karate, dance, and sports.<sup><a href="#s10">10</a></sup><sup><a href="#s11">11</a></sup></p></div>
+<div class="card"><span class="tag">Park</span><h3>McCulloch Park</h3><div class="meta">West edge of Whitely</div><p>Once Woods Park, renamed for George F. McCulloch, the friend who steered the Whitely brothers to Muncie. It hosts Juneteenth Muncie each June.<sup><a href="#s1">1</a></sup><sup><a href="#s12">12</a></sup></p></div>
+<div class="card"><span class="tag">School</span><h3>Longfellow Elementary</h3><div class="meta">Muncie Community Schools</div><p>The neighborhood school since 1905 and a long-time partner of the Council, Ball State, and the Buley Center's P3 early learning program. In 2016 Whitely volunteers walked and biked students to school.<sup><a href="#s8">8</a></sup><sup><a href="#s10">10</a></sup><sup><a href="#s15">15</a></sup></p></div>
+<div class="card"><span class="tag">Churches</span><h3>Faith community</h3><div class="meta">Several congregations</div><p>Union Missionary Baptist Church has hosted neighborhood association meetings, and Harvest Christian Fellowship, 1010 E. Centennial Ave., has housed the Council's food pantry.<sup><a href="#s1">1</a></sup><sup><a href="#s6">6</a></sup> Church life is part of Ball State's teacher program in Whitely.<sup><a href="#s14">14</a></sup></p></div>
+</div>
+</div></section>
+
+<section class="band" id="people"><div class="wrap two">
+<div>
+<h2>Who lives here</h2>
+<p class="lede">Whitely is a majority Black neighborhood of roughly 2,400 to 3,000 people, depending on the source and year.</p>
+<h3>Race and ethnicity</h3>
+<div class="bars" id="bars"></div>
+<p class="note">Census figures as compiled by Statistical Atlas, total about 2,395 people in 1,089 households; the page was last updated in 2018 and does not state the census year.<sup><a href="#s17">17</a></sup> The Community Council now cites nearly 3,000 residents.<sup><a href="#s5">5</a></sup></p>
+<p>Local leaders describe Whitely as a historically redlined area that is now largely a food desert without a nearby grocery store, which is why the Council runs a monthly pantry and is building a kitchen and clinic.<sup><a href="#s2">2</a></sup><sup><a href="#s13">13</a></sup></p>
+</div>
+<div>
+<h2>Whitely Community Council</h2>
+<p>The Council is the neighborhood's main nonprofit, working on seven goals: beautification, safety, education and health, jobs and entrepreneurship, pride and events, resource development, and communications. It calls Whitely "An Education First Community."<sup><a href="#s1">1</a></sup><sup><a href="#s18">18</a></sup></p>
+<table class="stack">
+<thead><tr><th>Person</th><th>Role, as last reported</th></tr></thead>
+<tbody>
+<tr><td>Ken Hudson</td><td>Executive director since 2017</td></tr>
+<tr><td>Frank Scott</td><td>Board chair</td></tr>
+<tr><td>Andrew Dale</td><td>Board member, capital campaign chair</td></tr>
+<tr><td>WaTasha Barnes-Griffin</td><td>Board member; CEO, YWCA Central Indiana</td></tr>
+<tr><td>Richard Ivy</td><td>Board vice president (2022); led the 2016 Year of Color</td></tr>
+</tbody>
+</table>
+<p class="note">Roles from reporting in 2016 to 2026.<sup><a href="#s4">4</a></sup><sup><a href="#s5">5</a></sup><sup><a href="#s6">6</a></sup><sup><a href="#s18">18</a></sup></p>
+<p>Website: <a href="https://whitelycc.org/the-centennial-campaign/">whitelycc.org</a>. Email: whitelycc@gmail.com</p>
+</div>
+</div></section>
+
+<section class="band alt" id="progress"><div class="wrap two">
+<div>
+<h2>Building the Centennial Resource Hub</h2>
+<p class="lede">The neighborhood's largest project in decades turns a vacant building, bought in 2018 as a possible grocery site, into a center for food, health, learning, and work.<sup><a href="#s6">6</a></sup></p>
+<div class="money">
+<div><strong>$4.0M</strong><span>raised by August 2026</span></div>
+<div><strong>$4.75M</strong><span>campaign goal</span></div>
+<div><strong>Aug 22, 2026</strong><span>Phase I groundbreaking</span></div>
+</div>
+<div class="prog" role="img" aria-label="About 84 percent of the goal raised"><b></b></div>
+<p class="note">About 84% of the goal. Phase II fundraising is under way.<sup><a href="#s5">5</a></sup></p>
+<p>Lead donors include the George and Frances Ball Foundation, Ball Brothers Foundation, City of Muncie, Community Foundation of Muncie and Delaware County, Heart of Indiana United Way, IU Health Foundation, IHCDA, Northwest Bank, Old National Bank Foundation, and many churches and residents.<sup><a href="#s5">5</a></sup> In 2025 an IHCDA Placemaking Indiana match of $50,000 funded the kitchen and pantry.<sup><a href="#s4">4</a></sup></p>
+</div>
+<div>
+<h2>Other renewal work</h2>
+<table class="stack">
+<thead><tr><th>Year</th><th>Project</th></tr></thead>
+<tbody>
+<tr><td>2011</td><td>Whitely Neighborhood Action Plan written with Ball State students, guided by faculty member Lisa Dunaway<sup><a href="#s1">1</a></sup></td></tr>
+<tr><td>2016</td><td>Year of Color beautification campaign and a community read-a-thon with Longfellow and Central students; council partnership with Muncie Fire Department<sup><a href="#s18">18</a></sup><sup><a href="#s19">19</a></sup></td></tr>
+<tr><td>2022</td><td>City awards $500,000 in American Rescue Plan funds to the resource center<sup><a href="#s6">6</a></sup></td></tr>
+<tr><td>2022</td><td>Whitely joins the state-funded McKinley Live-Learn READI project: sidewalks on Elm St. and street work at Walnut and Columbus toward the Cardinal Greenway<sup><a href="#s20">20</a></sup></td></tr>
+<tr><td>2025</td><td>Whitely wins a Trash Trophy for removing the most trash in Muncie Action Plan cleanups<sup><a href="#s21">21</a></sup></td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section class="band" id="bsu"><div class="wrap">
+<h2>Ball State University and Whitely</h2>
+<p class="lede">Few Muncie neighborhoods have a longer working relationship with the university.</p>
+<div class="grid">
+<div class="card"><h3>Schools Within the Context of Community</h3><div class="meta">Since 2009</div><p>A nationally recognized teacher preparation program begun as a partnership between Ball State and Whitely. Future teachers live into neighborhood life with community mentors, churches, events, and the Community Council.<sup><a href="#s14">14</a></sup> Dr. Eva Zygmunt, a local educator, speaks publicly on Whitely's history.<sup><a href="#s22">22</a></sup></p></div>
+<div class="card"><h3>Neighborhood planning</h3><div class="meta">2011</div><p>Ball State students and the Community Council produced the Whitely Neighborhood Action Plan, which has guided the Council's work since.<sup><a href="#s1">1</a></sup></p></div>
+<div class="card"><h3>Women of Whitely</h3><div class="meta">February 2026</div><p>Ball State University Libraries, the Delaware County Historical Society, Minnetrista, and Muncie Public Library hosted a panel at Shaffer Chapel on Black women who shaped Whitely.<sup><a href="#s23">23</a></sup></p></div>
+<div class="card"><h3>Archives</h3><div class="meta">Digital collections</div><p>Ball State's Digital Media Repository holds Whitely photographs and The Muncie Times, a former Black community newspaper. A Carnegie Library digital collection documents the Shaffer Chapel Museum.<sup><a href="#s2">2</a></sup><sup><a href="#s16">16</a></sup></p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="resources"><div class="wrap two">
+<div>
+<h2>Help and resources</h2>
+<table class="stack">
+<thead><tr><th>Need</th><th>Where to go</th></tr></thead>
+<tbody>
+<tr><td>Food</td><td>Whitely Community Food Pantry, third Thursday of each month, 4 to 6 p.m., about 150 families a month (schedule as of 2022; moving to the Resource Hub)<sup><a href="#s13">13</a></sup></td></tr>
+<tr><td>Health care</td><td>Open Door Health Services walk-in clinic planned at the Resource Hub<sup><a href="#s5">5</a></sup></td></tr>
+<tr><td>Youth programs</td><td>Roy C. Buley Center, Boys and Girls Club of Muncie, bgcmuncie.org<sup><a href="#s11">11</a></sup></td></tr>
+<tr><td>Homeownership and money</td><td>PathStone counseling and Innovation Connector business help planned at the Hub<sup><a href="#s6">6</a></sup></td></tr>
+<tr><td>Neighborhood leaders</td><td>Muncie Action Plan IDEA Conference and CenterPoint Scholars leadership academy<sup><a href="#s21">21</a></sup></td></tr>
+</tbody>
+</table>
+<p class="note">Check with each organization before visiting; hours change.</p>
+</div>
+<div>
+<h2>Get involved</h2>
+<p>Join a Community Council committee, volunteer at the pantry, or give to the Centennial Campaign at whitelycc.org. Contact: whitelycc@gmail.com.<sup><a href="#s4">4</a></sup></p>
+<p>The neighborhood association has met monthly at Union Missionary Baptist Church; confirm the current time with the Council.<sup><a href="#s1">1</a></sup></p>
+<p>Volunteer for Juneteenth Muncie at JuneteenthMuncie.com or june19muncie@gmail.com.<sup><a href="#s12">12</a></sup></p>
+<p>Visit Shaffer Chapel Museum to see Whitely's history firsthand.<sup><a href="#s16">16</a></sup></p>
+</div>
+</div></section>
+
+<section class="band" id="events"><div class="wrap">
+<h2>Recent and yearly events</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>When</th><th>Event</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Every June</td><td>Juneteenth Muncie, free family celebration with music, vendors, and food; the 6th annual was held June 14, 2025<sup><a href="#s12">12</a></sup></td><td>McCulloch Park</td></tr>
+<tr><td>Aug 22, 2026</td><td>Centennial Resource Hub Phase I groundbreaking<sup><a href="#s5">5</a></sup></td><td>1208 E. Centennial Ave.</td></tr>
+<tr><td>Feb 26, 2026</td><td>Women of Whitely: At the Heart of Muncie's Black History<sup><a href="#s23">23</a></sup></td><td>Shaffer Chapel Museum</td></tr>
+<tr><td>Feb 12, 2026</td><td>History Bites: The History and Cultural Wealth of Whitely, with Minister Wilisha Scaife and Dr. Eva Zygmunt<sup><a href="#s22">22</a></sup></td><td>Minnetrista</td></tr>
+<tr><td>Spring and fall</td><td>Neighborhood cleanups with the Muncie Action Plan<sup><a href="#s21">21</a></sup></td><td>Across Whitely</td></tr>
+</tbody>
+</table></div>
+</div></section>
+
+<section class="band alt" id="sources"><div class="wrap">
+<h2>Sources</h2>
+<p class="lede">Every fact above links to one of these public pages. Compiled December 4, 2026.</p>
+<ol class="src" id="src"></ol>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<div><b>Whitely Community Guide</b><p>An independent summary of public information about the Whitely neighborhood in Muncie, Indiana. It is not an official site of the Whitely Community Council or the City of Muncie. Corrections and additions are welcome.</p></div>
+<div><p>Whitely Community Council<br>1208 E. Centennial Ave., Muncie, IN<br>whitelycc@gmail.com<br><a href="https://whitelycc.org/the-centennial-campaign/">whitelycc.org</a></p></div>
+</div></footer>
+
+<script>
+{
+const race=[["Black",57.4,1375],["White",25.8,616],["Two or more",14.2,339],["Hispanic",2.6,63]];
+document.getElementById('bars').innerHTML=race.map(r=>`<div class="bar"><span>${r[0]}</span><i><b style="width:${r[1]}%"></b></i><span>${r[1]}%</span></div>`).join('');
+const S=[
+["Muncie Neighborhoods: Whitely Neighborhood (2014)","https://dcmpx.remotevs.com/org/muncieneighborhoods/www/PL/2014/07/14/whitely-neighborhood"],
+["Ball Bearings: The Truth about the 'Wrong' Side of the Tracks (2024)","https://ballbearingsmag.com/2024/12/02/the-truth-about-the-wrong-side-of-the-tracks/"],
+["Star Press via AOL: ByGone Muncie, the city's Black history","https://www.aol.com/bygone-muncie-citys-black-history-101704420.html"],
+["Muncie Journal: Whitely Community Council Announces $4.5 Million Capital Campaign (2025)","https://www.munciejournal.com/?p=56736"],
+["Muncie Journal: Groundbreaking for Centennial Resource Hub Set for August 22 (2026)","https://www.munciejournal.com/?p=61132"],
+["Star Press via Yahoo: $500,000 to help Whitely Community Council develop center (2022)","https://www.yahoo.com/news/500-000-help-whitely-community-105128680.html"],
+["Indiana Historical Bureau: Shaffer Chapel AME Church marker","https://www.in.gov/history/state-historical-markers/find-a-marker/shaffer-chapel-african-methodist-episcopal-church/"],
+["Ted Shideler: Center Township's Whitely schoolhouse (2023)","https://tedshideler.com/2023/04/30/center-townships-district-14-schoolhouse-in-delaware-county/"],
+["Minnetrista: A Story of Leadership and Legacy, Shaffer Chapel","https://www.minnetrista.net/blog/shaffer-chapel"],
+["Indiana Public Radio: The Roy C. Buley Community Center (2014)","https://indianapublicradio.org/communityconnection/2014/03/the-roy-c-buley-community-center/"],
+["Muncie Journal: Local Community Centers Benefit Muncie Residents (2019)","https://www.munciejournal.com/2019/02/community_centers/"],
+["Muncie Journal: Juneteenth Muncie to Host 6th Annual Celebration (2025)","https://www.munciejournal.com/2025/06/juneteenth-muncie-to-host-6th-annual-celebration-on-june-14/"],
+["Ball State Daily: Whitely Community Council hosts food pantry (2022)","https://www.ballstatedaily.com/article/2022/10/whitely-community-council-hosts-food-pantry"],
+["Schools Within the Context of Community","https://alliance.azurewebsites.net/?p=181"],
+["Muncie Journal: Longfellow Elementary School","https://www.munciejournal.com/?p=5274"],
+["Muncie Journal: New Digital Collection Documents Shaffer Chapel Museum (2025)","https://www.munciejournal.com/2025/02/new-digital-collection-at-carnegie-library-documents-shaffer-chapel-museum/"],
+["Statistical Atlas: Race and Ethnicity in Whitely","https://statisticalatlas.com/neighborhood/Indiana/Muncie/Whitely/Race-and-Ethnicity"],
+["Muncie Journal: Whitely Community Council Introduces Improvement Initiatives (2016)","https://www.munciejournal.com/2016/02/whitely-community-council-introduces-improvement-initiatives/"],
+["Muncie Journal: Whitely Community Council to Partner with Muncie Fire Department (2016)","https://www.munciejournal.com/2016/02/whitely-community-council-partner-muncie-fire-department/"],
+["Indiana Public Radio: Muncie begins work in McKinley and Whitely neighborhoods with READI money (2022)","https://indianapublicradio.org/?p=100454"],
+["Muncie Journal: City Neighborhoods, a Muncie Action Plan Task Force 3 Update (2026)","https://munciejournal.com/2026/01/city-neighborhoods-a-muncie-action-plan-task-force-3-update"],
+["Minnetrista: History Bites, Whitely (2026)","https://www.minnetrista.net/events/history-bites-whitely-feb-12-2026"],
+["Muncie Journal: Women of Whitely Event Honors Black Women's Legacy (2026)","https://www.munciejournal.com/2026/01/women-of-whitely-event-honors-black-womens-legacy-and-leadership-in-muncie-feb-26/"]
+];
+const esc=t=>t.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById('src').innerHTML=S.map((s,i)=>`<li id="s${i+1}">${esc(s[0])}. <a href="${esc(s[1])}">${esc(s[1].replace(/^https?:\/\//,''))}</a></li>`).join('');
+}
+</script>
+</body>
+</html>
