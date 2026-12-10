@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shaffer Chapel Museum Tour</title>
+<meta name="claude:search" content="A guided museum tour in eight rooms where an illustrated guide character narrates each exhibit aloud with captions, poses and highlighted details. Visitors step through the rooms, pause, replay, or turn the voice off. Looks like a night gallery in deep blue and gold with simple illustrated exhibit scenes. Also a virtual docent, audio tour or museum walkthrough.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE a warm museum docent: vivid, respectful, plain words
+   IDEA walking through Shaffer Chapel room by room, with the Whitely guide at your side
+   COLOUR museum night: deep marker blue walls, gold plaque lettering, brick red for the schoolhouse
+   TYPE Barlow Condensed for plaques, Source Sans 3 for captions
+   LAYOUT one gallery "room" fills the screen: exhibit on the left, guide and caption on the right, room rail below */
+:root{--blue:#123a63;--deep:#0a1f36;--gold:#f2b632;--brick:#a3402e;--ink:#eef3f8;--soft:#b9c9da;--line:#26425f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--deep);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;display:flex;flex-direction:column;min-height:100dvh}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit;text-decoration-color:var(--gold);text-underline-offset:3px}
+button{font:inherit;color:inherit}
+nav{background:var(--blue);border-bottom:3px solid var(--gold)}
+nav .in{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:10px max(4vw,14px)}
+nav b{font:700 22px "Barlow Condensed",sans-serif;color:var(--gold);margin-right:auto}
+nav a{text-decoration:none;font-size:15px;color:#fff}
+nav a:hover,nav a:focus-visible{color:var(--gold)}
+
+/* Intro door */
+#door{flex:1;display:grid;place-items:center;padding:32px max(5vw,16px);text-align:center;background:radial-gradient(ellipse at 50% 35%,#1d4a78 0,var(--deep) 70%)}
+#door .plate{max-width:640px;border:3px solid var(--gold);border-radius:18px;padding:28px clamp(18px,4vw,40px) 30px;background:var(--blue);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+#door img{height:min(240px,30vh);width:auto;margin:-90px auto 4px;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}
+#door h1{font-size:clamp(40px,7vw,68px);color:var(--gold)}
+#door p{color:#dce6f0;margin:10px auto 0;max-width:52ch}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.btn{min-height:46px;padding:10px 20px;border-radius:999px;border:2px solid var(--gold);background:var(--gold);color:var(--blue);font-weight:700;cursor:pointer}
+.btn.ghost{background:none;color:#fff}
+.btn:hover,.btn:focus-visible{filter:brightness(1.08);outline:2px solid #fff;outline-offset:2px}
+#door small{display:block;margin-top:16px;color:var(--soft);font-size:14px}
+
+/* Gallery */
+#hall{flex:1;display:none;flex-direction:column}
+#hall.on{display:flex}
+.room{flex:1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:clamp(16px,3vw,40px);padding:clamp(18px,3vw,36px) max(4vw,14px) 12px;align-items:center;background:radial-gradient(ellipse at 30% 20%,#173f68 0,var(--deep) 75%);transition:background .8s}
+.room.night{background:radial-gradient(ellipse at 30% 20%,#2a1d14 0,#07111d 75%)}
+.exhibit{position:relative;border:3px solid var(--gold);border-radius:16px;background:var(--blue);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);animation:in .6s ease}
+.room.night .exhibit{background:#1a1410;border-color:#c98f2a}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.art{position:relative;aspect-ratio:16/8.5;background:#0d2c4c;overflow:hidden}
+.art svg{width:100%;height:100%;display:block}
+.art .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.plaque{padding:16px clamp(16px,2.4vw,26px) 18px}
+.plaque .no{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.plaque h2{font-size:clamp(30px,3.6vw,44px);color:#fff;margin:2px 0 8px}
+.plaque p{margin:0;color:#dce6f0;max-width:62ch}
+.plaque .src{display:block;margin-top:8px;font-size:13px;color:var(--soft)}
+.hl{transition:opacity .4s,filter .4s,transform .4s}
+.dim .hl{opacity:.35;filter:grayscale(.7)}
+.dim .hl.lit{opacity:1;filter:none;transform:translateY(-4px)}
+
+/* Portraits, timeline, etc. */
+.frames{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);gap:3%;padding:5% 5% 13%;align-items:end;background:linear-gradient(#264d74,#0d2c4c 75%)}
+.frame{aspect-ratio:3/4;border:6px solid #b98a2c;border-radius:6px;background:linear-gradient(160deg,#3a5f86,#152f4d);display:grid;place-items:end center;box-shadow:0 10px 18px rgba(0,0,0,.4);position:relative}
+.frame svg{width:70%;height:auto}
+.frame span{position:absolute;left:-6px;right:-6px;bottom:-34px;font:600 clamp(11px,1.3vw,15px)/1.1 "Barlow Condensed",sans-serif;text-align:center;color:#fff}
+.tline{position:absolute;inset:0;display:flex;align-items:center;padding:0 4%;background:linear-gradient(#173f68,#0d2c4c)}
+.tline ol{list-style:none;margin:0;padding:0;display:flex;width:100%;justify-content:space-between;position:relative}
+.tline ol::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;background:var(--gold);transform:translateY(-50%)}
+.tline li{position:relative;display:grid;justify-items:center;gap:8px;width:18%;text-align:center}
+.tline li i{width:20px;height:20px;border-radius:50%;background:var(--gold);border:4px solid var(--blue);order:1}
+.tline li b{font:700 clamp(18px,2.4vw,30px)/1 "Barlow Condensed",sans-serif;color:#fff}
+.tline li span{font-size:clamp(11px,1.2vw,14px);line-height:1.2;color:var(--soft);order:2}
+
+/* Guide */
+.side{display:flex;flex-direction:column;align-items:center;gap:10px;align-self:stretch;justify-content:center}
+.bubble{position:relative;width:100%;background:#fff;color:#14202e;border:3px solid var(--blue);border-radius:16px;padding:14px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:18px;line-height:1.5;min-height:9.5em}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-16px;margin-left:-14px;border:14px solid transparent;border-top-color:var(--blue);border-bottom:0}
+.bubble b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;color:var(--blue);margin-bottom:4px}
+.bubble p{margin:0}
+#gi{height:min(330px,38vh);width:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));transform-origin:50% 100%}
+#gi.talk{animation:talk .9s ease-in-out infinite}
+@keyframes talk{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-4px) rotate(-.6deg)}65%{transform:translateY(-1px) rotate(.5deg)}}
+#gi.swap{animation:swap .35s ease}
+@keyframes swap{from{opacity:.2;transform:scale(.96)}to{opacity:1;transform:none}}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:#3b5978}
+.dots i.on{background:var(--gold)}
+
+/* Controls */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(4vw,14px) 14px;background:#081a2d;border-top:1px solid var(--line)}
+.rail{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:thin;padding:2px}
+.rail button{flex:0 0 auto;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:#0f2944;cursor:pointer;font-size:14px;line-height:1.15;text-align:left;max-width:15em}
+.rail button b{display:block;font:700 13px "Barlow Condensed",sans-serif;color:var(--gold);letter-spacing:.08em}
+.rail button[aria-current=true]{border-color:var(--gold);background:#16385c}
+.rail button:focus-visible,.ctl button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ctl{display:flex;gap:8px}
+.ctl button{min-width:46px;min-height:46px;border-radius:999px;border:2px solid var(--gold);background:none;cursor:pointer;font-weight:700;padding:0 14px}
+.ctl button[aria-pressed=true]{background:var(--gold);color:var(--blue)}
+.ctl svg{width:18px;height:18px;vertical-align:-3px;fill:currentColor}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{padding:22px max(4vw,14px);background:var(--blue);color:#d6e2ef;font-size:14px}
+footer ol{margin:6px 0 10px;padding-left:1.4em;columns:2 340px;column-gap:40px}
+footer b{color:var(--gold)}
+
+@media(max-width:860px){
+ .room{grid-template-columns:minmax(0,1fr);align-items:start}
+ .side{flex-direction:row-reverse;align-items:flex-end;gap:4px}
+ .bubble{font-size:16px;min-height:0;flex:1}
+ .bubble::after{left:-14px;bottom:26px;margin:0;border:12px solid transparent;border-right-color:var(--blue);border-left:0}
+ .rail{flex-basis:100%;order:2}
+ .ctl{width:100%;justify-content:center}
+ #door{padding-top:100px}
+ .frame span{bottom:-30px;font-size:11px}
+ #gi{height:min(190px,26vh)}
+ .dots{display:none}
+}
+@media(prefers-reduced-motion:reduce){#gi.talk,#gi.swap,.exhibit{animation:none}.hl{transition:none}}
+</style>
+</head>
+<body>
+<nav><div class="in"><b>Shaffer Chapel Museum</b><a href="index.html">Whitely Community Guide</a><a href="#sources">Sources</a></div></nav>
+
+<section id="door">
+<div class="plate">
+<img src="poses/welcome.webp" alt="">
+<h1>Shaffer Chapel Museum Tour</h1>
+<p>Walk through Whitely's oldest building room by room. Your guide will tell the story of each exhibit, from an 1890s schoolhouse to a night in 1930 when a neighborhood stood watch.</p>
+<div class="cta">
+<button class="btn" id="go" type="button">Start the tour with voice</button>
+<button class="btn ghost" id="quiet" type="button">Read along quietly</button>
+</div>
+<small>About 6 minutes. Visiting in person? Each room has its own link, so a QR code at an exhibit can open that room.</small>
+</div>
+</section>
+
+<main id="hall" aria-label="Museum tour">
+<div class="room" id="room">
+<div class="exhibit" id="ex"></div>
+<div class="side">
+<div class="bubble" aria-live="polite"><b id="gt"></b><p id="gs"></p></div>
+<img id="gi" src="guide.webp" alt="Museum guide character">
+<div class="dots" id="dots" aria-hidden="true"></div>
+</div>
+</div>
+<div class="bar">
+<div class="ctl">
+<button id="prev" type="button" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15.5 4 7.5 12l8 8 1.4-1.4L10.3 12l6.6-6.6z"/></svg></button>
+<button id="play" type="button" aria-pressed="true" aria-label="Pause tour"><svg viewBox="0 0 24 24"><path id="pi" d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button>
+<button id="next" type="button" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M8.5 4 7.1 5.4 13.7 12l-6.6 6.6L8.5 20l8-8z"/></svg></button>
+<button id="voice" type="button" aria-pressed="true">Voice on</button>
+</div>
+<div class="rail" id="rail" role="navigation" aria-label="Rooms"></div>
+</div>
+</main>
+
+<footer id="sources">
+<b>Sources</b>
+<ol id="src"></ol>
+<p>An independent tour built from public sources. It is not an official site of Shaffer Chapel A.M.E. Church. To visit the museum, contact the church: Pastor Rosalind Morris, (765) 284-6890. Narration is shared with the <a href="studio.html">guide voice studio</a>.</p>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs><g id="bust"><circle cx="50" cy="38" r="20" fill="#e8dcc7" opacity=".9"/><path d="M14 112c0-26 16-44 36-44s36 18 36 44z" fill="#e8dcc7" opacity=".9"/></g></defs>
+</svg>
+
+<script src="narration.js"></script>
+<script>
+{
+const S=[
+["Indiana Historical Bureau: Shaffer Chapel AME Church marker (1996)","https://www.in.gov/history/state-historical-markers/find-a-marker/shaffer-chapel-african-methodist-episcopal-church/"],
+["Ted Shideler: Center Township's Whitely schoolhouse (2023)","https://tedshideler.com/2023/04/30/center-townships-district-14-schoolhouse-in-delaware-county/"],
+["Minnetrista: A Story of Leadership and Legacy, Shaffer Chapel (2026)","https://www.minnetrista.net/blog/shaffer-chapel"],
+["Associated Press via Washington Times: Restoration work begins on historic Muncie chapel (2014)","https://m.washingtontimes.com/news/2014/mar/25/restoration-work-begins-on-historic-muncie-chapel/"],
+["Muncie Journal: New Digital Collection at Carnegie Library Documents Shaffer Chapel Museum (2025)","https://www.munciejournal.com/2025/02/new-digital-collection-at-carnegie-library-documents-shaffer-chapel-museum/"],
+["Muncie Public Library: Shaffer Chapel A.M.E. digital collection","https://archives.munpl.org/digital/collection/ShafferAME/"]
+];
+const SCENE=`<svg class="scene" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Illustration of Whitely at dusk: Shaffer Chapel's brick schoolhouse with its bell tower, houses, trees, and distant gas boom smokestacks">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a63"/><stop offset=".75" stop-color="#3d6f9e"/><stop offset="1" stop-color="#e9a94b"/></linearGradient>
+<linearGradient id="riv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b5f8f"/><stop offset="1" stop-color="#5b8fbf"/></linearGradient>
+<g id="house"><path d="M0 40 L32 12 L64 40 Z" fill="#6b2f26"/><path d="M32 12 L64 40 L58 40 L32 17 Z" fill="#4c1f19"/><rect x="5" y="40" width="54" height="40" fill="#e7dccb"/><rect x="40" y="40" width="19" height="40" fill="#cfc1aa"/><rect x="12" y="50" width="12" height="13" fill="#f5c766"/><rect x="40" y="56" width="11" height="24" fill="#6b4a33"/></g>
+<g id="tree"><rect x="-4" y="40" width="8" height="34" fill="#3b2a1f"/><circle cx="0" cy="26" r="28" fill="#2f5e3a"/><circle cx="-10" cy="16" r="16" fill="#3e7448"/><circle cx="12" cy="34" r="16" fill="#25492e"/></g>
+</defs>
+<rect width="1200" height="380" fill="url(#sky)"/>
+<circle cx="1010" cy="250" r="46" fill="#f6d27a" opacity=".85"/>
+<g fill="#6f8fb0" opacity=".75">
+<rect x="120" y="150" width="22" height="140"/><rect x="170" y="175" width="18" height="115"/><rect x="90" y="225" width="180" height="70"/><rect x="200" y="205" width="60" height="30"/>
+</g>
+<path id="flame1" d="M131 150 q-9 -16 0 -30 q9 14 0 30z" fill="#f2b632"/>
+<path id="flame2" d="M179 175 q-8 -14 0 -26 q8 12 0 26z" fill="#f2b632"/>
+<path d="M0 300 Q300 270 600 290 T1200 285 V380 H0Z" fill="#2c5233"/>
+<path d="M0 340 Q200 320 380 335 Q320 360 0 380Z" fill="url(#riv)"/>
+<use href="#tree" x="330" y="230"/><use href="#tree" x="1120" y="226" transform="translate(1120 226) scale(1.2) translate(-1120 -226)"/>
+<use href="#house" x="380" y="242"/><use href="#house" x="460" y="250"/><use href="#house" x="1000" y="246"/>
+<g transform="translate(600 140)">
+<rect x="0" y="80" width="300" height="140" fill="#a3402e"/>
+<rect x="200" y="80" width="100" height="140" fill="#7e2f22"/>
+<path d="M-12 82 L150 10 L312 82 Z" fill="#3a2b2a"/>
+<path d="M150 10 L312 82 L290 82 L150 20Z" fill="#251b1a"/>
+<rect x="128" y="-40" width="44" height="64" fill="#e8dcc7"/><rect x="158" y="-40" width="14" height="64" fill="#c9b99e"/>
+<path d="M120 -40 L150 -78 L180 -40Z" fill="#3a2b2a"/>
+<path d="M140 -6 a10 10 0 0 1 20 0 v18 h-20z" fill="#123a63"/>
+<g fill="#f5c766"><path d="M30 120 a14 14 0 0 1 28 0 v44 h-28z"/><path d="M82 120 a14 14 0 0 1 28 0 v44 h-28z"/><path d="M190 120 a14 14 0 0 1 28 0 v44 h-28z"/><path d="M242 120 a14 14 0 0 1 28 0 v44 h-28z"/></g>
+<path d="M132 160 a18 18 0 0 1 36 0 v60 h-36z" fill="#4a2a1c"/>
+<rect x="-4" y="216" width="308" height="8" fill="#5a4a3e"/>
+</g>
+<use href="#tree" x="560" y="262"/><use href="#tree" x="940" y="258"/>
+<rect x="250" y="318" width="10" height="26" fill="#d9d2c0"/><rect x="232" y="296" width="46" height="26" rx="3" fill="#123a63" stroke="#f2b632" stroke-width="2"/>
+</svg>`;
+const bust=`<svg viewBox="0 0 100 112" aria-hidden="true"><use href="#bust"/></svg>`;
+/* Rooms. lines: narration ids from narration.js; hl: which highlight (data-k) lights up for that line. Add a photo by saving museum/<photo> and setting photo. */
+const ROOMS=[
+{t:"The building is the first exhibit",n:"A schoolhouse around 1893",p:"Built on land given by the Whitely Land Company, the District 14 schoolhouse is now Muncie's oldest standing public school building.",s:[1,2],lines:["mu-1","mu-2","mu-3"],art:()=>SCENE},
+{t:"A church buys a school",n:"1928",p:"Shaffer Chapel A.M.E. Church bought the schoolhouse from the school board for $3,500 and named itself for Bishop Cornelius Thaddeus Shaffer.",s:[1,2,3],lines:["mu-4","mu-5"],art:()=>`<div class="tline"><ol><li><b>c. 1893</b><i></i><span>District 14 schoolhouse built</span></li><li class="hl" data-k="mu-4"><b>1928</b><i></i><span>Church buys it for $3,500</span></li><li class="hl" data-k="mu-5"><b>Shaffer</b><i></i><span>Named for Bishop C. T. Shaffer</span></li></ol></div>`},
+{t:"The Mantle of Leadership",n:"Outdoor portrait display",p:"Four portraits honor leaders who shaped the church: Bishop Richard Allen, Bishop C. T. Shaffer, Rev. J. E. Johnson, and Rev. Dorothea Norwood.",s:[3],lines:["mu-6","mu-7","mu-8","mu-9"],art:()=>`<div class="frames">${[["mu-7","Bishop Richard Allen"],["","Bishop C. T. Shaffer"],["mu-8","Rev. J. E. Johnson"],["mu-9","Rev. Dorothea Norwood"]].map(f=>`<div class="frame hl" data-k="${f[0]}">${bust}<span>${f[1]}</span></div>`).join('')}</div>`},
+{t:"The night of the watch",n:"August 1930",p:"After the lynching of Thomas Shipp and Abram Smith in Marion, Rev. J. E. Johnson brought their bodies here for burial. Whitely residents guarded the chapel all night.",s:[1,3,4],night:true,lines:["mu-10","mu-11","mu-12","mu-13"],art:()=>`<svg viewBox="0 0 1200 380" role="img" aria-label="The chapel at night, windows lit, with neighbors standing watch"><rect width="1200" height="380" fill="#0b1626"/><g fill="#fff" opacity=".7"><circle cx="120" cy="60" r="2"/><circle cx="300" cy="40" r="1.5"/><circle cx="880" cy="70" r="2"/><circle cx="1050" cy="35" r="1.5"/><circle cx="700" cy="30" r="1.5"/></g><circle cx="1010" cy="90" r="34" fill="#e9dfc4" opacity=".8"/><path d="M0 300 Q300 285 600 295 T1200 290 V380 H0Z" fill="#14231a"/><g transform="translate(450 110)"><rect x="0" y="80" width="300" height="140" fill="#5a2419"/><path d="M-12 82 L150 10 L312 82 Z" fill="#1f1716"/><rect x="128" y="-40" width="44" height="64" fill="#8a8172"/><path d="M120 -40 L150 -78 L180 -40Z" fill="#1f1716"/><g fill="#f5c766" class="hl" data-k="mu-11"><path d="M30 120 a14 14 0 0 1 28 0 v44 h-28z"/><path d="M82 120 a14 14 0 0 1 28 0 v44 h-28z"/><path d="M190 120 a14 14 0 0 1 28 0 v44 h-28z"/><path d="M242 120 a14 14 0 0 1 28 0 v44 h-28z"/></g><path d="M132 160 a18 18 0 0 1 36 0 v60 h-36z" fill="#2a170f"/></g><g class="hl" data-k="mu-12" fill="#0a0f16">${[250,320,390,800,870,940,1010,180].map((x,i)=>`<g transform="translate(${x} ${300+(i%2)*6})"><circle cy="-58" r="11"/><path d="M-14 0 v-34 a14 14 0 0 1 28 0 v34z"/><circle cx="16" cy="-30" r="5" fill="#f2b632"><animate attributeName="opacity" values="1;.55;1" dur="${1.4+i*.17}s" repeatCount="indefinite"/></circle></g>`).join('')}</g></svg>`},
+{t:"A song the world heard",n:"1939",p:"The Marion lynching inspired Abel Meeropol's poem, which became the song \"Strange Fruit.\" Billie Holiday's 1939 recording is in the Grammy Hall of Fame.",s:[4],night:true,lines:["mu-14"],art:()=>`<svg viewBox="0 0 1200 380" role="img" aria-label="A record turning under a single light"><defs><radialGradient id="spot" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#3a2a18"/><stop offset="1" stop-color="#0b0a09"/></radialGradient></defs><rect width="1200" height="380" fill="url(#spot)"/><g transform="translate(600 200)"><g><circle r="150" fill="#111"/>${[130,110,90,70].map(r=>`<circle r="${r}" fill="none" stroke="#2a2a2a" stroke-width="2"/>`).join('')}<circle r="46" fill="#a3402e"/><text y="-6" text-anchor="middle" font-family="Barlow Condensed" font-size="18" fill="#f2b632" font-weight="700">STRANGE FRUIT</text><text y="16" text-anchor="middle" font-family="Barlow Condensed" font-size="14" fill="#fff">1939</text><circle r="5" fill="#111"/><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="6s" repeatCount="indefinite"/></g></g></svg>`},
+{t:"Timeline and archive",n:"Inside the museum",p:"A timeline traces African American history across the United States. The church's flag and papers are also in the Muncie Public Library's digital collection.",s:[3,5,6],lines:["mu-15","mu-16"],art:()=>`<div class="tline"><ol class="hl" data-k="mu-15"><li><b>1890s</b><i></i><span>Whitely factory town</span></li><li><b>1928</b><i></i><span>Church in the schoolhouse</span></li><li><b>1930</b><i></i><span>The all-night watch</span></li><li><b>1939</b><i></i><span>"Strange Fruit"</span></li><li class="hl" data-k="mu-16"><b>2025</b><i></i><span>Flag and papers go online</span></li></ol></div>`},
+{t:"Saving the chapel",n:"1996 and 2014",p:"A state historical marker went up in 1996. Neighbors and the Whitely Community Council raised about $60,000 for repairs that began in 2014.",s:[1,4],lines:["mu-17","mu-18"],art:()=>`<svg viewBox="0 0 1200 380" role="img" aria-label="The restored chapel in daylight beside its blue and gold state marker"><rect width="1200" height="380" fill="#7fb0dd"/><circle cx="1050" cy="80" r="40" fill="#fbe39a"/><path d="M0 300 Q300 285 600 295 T1200 290 V380 H0Z" fill="#3d7a46"/><g transform="translate(420 110)" class="hl" data-k="mu-17"><rect x="0" y="80" width="300" height="140" fill="#a3402e"/><rect x="200" y="80" width="100" height="140" fill="#7e2f22"/><path d="M-12 82 L150 10 L312 82 Z" fill="#3a2b2a"/><rect x="128" y="-40" width="44" height="64" fill="#e8dcc7"/><path d="M120 -40 L150 -78 L180 -40Z" fill="#3a2b2a"/><rect x="112" y="150" width="10" height="70" fill="#f0e8d8"/><rect x="178" y="150" width="10" height="70" fill="#f0e8d8"/><g fill="#7fc3e8"><path d="M30 120 a14 14 0 0 1 28 0 v44 h-28z"/><path d="M82 120 a14 14 0 0 1 28 0 v44 h-28z"/><path d="M190 120 a14 14 0 0 1 28 0 v44 h-28z"/><path d="M242 120 a14 14 0 0 1 28 0 v44 h-28z"/></g><path d="M132 160 a18 18 0 0 1 36 0 v60 h-36z" fill="#4a2a1c"/></g><g class="hl" data-k="mu-18" transform="translate(830 170)"><rect x="56" y="70" width="10" height="70" fill="#d9d2c0"/><rect x="0" y="0" width="122" height="80" rx="6" fill="#123a63" stroke="#f2b632" stroke-width="4"/><text x="61" y="30" text-anchor="middle" font-family="Barlow Condensed" font-size="16" font-weight="700" fill="#f2b632">SHAFFER CHAPEL</text><text x="61" y="52" text-anchor="middle" font-family="Barlow Condensed" font-size="13" fill="#fff">INDIANA HISTORICAL</text><text x="61" y="68" text-anchor="middle" font-family="Barlow Condensed" font-size="13" fill="#fff">BUREAU 1996</text></g></svg>`},
+{t:"Visit and remember",n:"1501 E. Highland Ave.",p:"The museum is open by appointment through Shaffer Chapel A.M.E. Church. Call Pastor Rosalind Morris at (765) 284-6890.",s:[5],lines:["mu-19"],art:()=>SCENE}
+];
+const POSES={default:'guide.webp',wave:'poses/wave.webp',present:'poses/present.webp',point:'poses/point.webp',surprised:'poses/surprised.webp',idea:'poses/idea.webp',palm:'poses/palm.webp',tablet:'poses/tablet.webp',think:'poses/think.webp',welcome:'poses/welcome.webp',hologram:'poses/hologram.webp',thumbs:'poses/thumbs.webp',magnify:'poses/magnify.webp',megaphone:'poses/megaphone.webp',clap:'poses/clap.webp'};
+const LINES={};(window.WHITELY_LINES||[]).forEach(x=>LINES[x.id]=x);
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+let r=0,li=0,playing=true,voiceOn=true,au=null,typeT=0,waitT=0,token=0;
+const missing=new Set();
+
+$('src').innerHTML=S.map((s,i)=>`<li id="s${i+1}">${esc(s[0])}. <a href="${esc(s[1])}">${esc(s[1].replace(/^https?:\/\//,''))}</a></li>`).join('');
+$('rail').innerHTML=ROOMS.map((m,i)=>`<button type="button" data-i="${i}"><b>ROOM ${i+1}</b>${esc(m.t)}</button>`).join('');
+$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goRoom(+b.dataset.i,0)});
+Object.values(POSES).forEach(s=>{const i=new Image();i.src=s});
+
+const hush=()=>{if(TTS)speechSynthesis.cancel();if(au){au.onended=au.onerror=null;au.pause();au=null}$('gi').classList.remove('talk')};
+const pickVoice=()=>{const v=speechSynthesis.getVoices().filter(x=>/^en[-_]US/i.test(x.lang));return v.find(x=>/Samantha|Aria|Jenny|Google US English|Zira|Ava|Allison/i.test(x.name))||v[0]||null};
+const done=(k)=>{if(k!==token)return;$('gi').classList.remove('talk');if(playing)waitT=setTimeout(()=>{if(k===token)advance()},RM?600:1100)};
+const speakTTS=(t,k)=>{if(!TTS){waitFor(t,k);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';const v=pickVoice();if(v)u.voice=v;u.onend=()=>done(k);u.onerror=()=>done(k);speechSynthesis.speak(u)};
+const waitFor=(t,k)=>{waitT=setTimeout(()=>done(k),1800+t.length*55)};
+function speak(x,k){
+  hush();
+  if(!voiceOn){waitFor(x.text,k);return}
+  $('gi').classList.add('talk');
+  if(!missing.has(x.id)){
+    au=new Audio('audio/'+x.id+'.mp3');
+    au.onended=()=>done(k);
+    au.onerror=()=>{missing.add(x.id);if(k===token)speakTTS(x.text,k)};
+    au.play().catch(()=>{if(k===token){missing.add(x.id);speakTTS(x.text,k)}});
+    return}
+  speakTTS(x.text,k);
+}
+function drawRoom(){
+  const m=ROOMS[r];
+  const photo=m.photo?`<img class="photo" src="museum/${esc(m.photo)}" alt="" onerror="this.remove()">`:'';
+  $('ex').outerHTML=`<div class="exhibit" id="ex"><div class="art">${m.art()}${photo}</div><div class="plaque"><div class="no">Room ${r+1} of ${ROOMS.length} &middot; ${esc(m.n)}</div><h2>${esc(m.t)}</h2><p>${esc(m.p)}</p><span class="src">Sources: ${m.s.map(n=>`<a href="#s${n}">${n}</a>`).join(', ')}</span></div></div>`;
+  document.querySelectorAll('#ex .art > svg').forEach(v=>v.setAttribute('preserveAspectRatio','xMidYMid slice'));
+  $('room').classList.toggle('night',!!m.night);
+  [...$('rail').children].forEach((b,i)=>b.setAttribute('aria-current',i===r));
+  $('rail').children[r].scrollIntoView({block:'nearest',inline:'center',behavior:RM?'auto':'smooth'});
+  history.replaceState(null,'','#room-'+(r+1));
+}
+function showLine(){
+  clearInterval(typeT);clearTimeout(waitT);const k=++token;
+  const m=ROOMS[r],x=LINES[m.lines[li]];if(!x)return;
+  const hls=[...document.querySelectorAll('#ex .hl')];hls.forEach(h=>h.classList.toggle('lit',h.dataset.k===x.id));document.querySelector('#ex .art').classList.toggle('dim',hls.some(h=>h.dataset.k===x.id));
+  const gi=$('gi'),src=POSES[x.pose]||POSES.default;
+  if(!gi.src.endsWith(src)){gi.src=src;gi.classList.remove('swap');void gi.offsetWidth;gi.classList.add('swap')}
+  $('dots').innerHTML=m.lines.map((_,i)=>`<i class="${i===li?'on':''}"></i>`).join('');
+  $('gt').textContent=x.label;
+  if(RM)$('gs').textContent=x.text;else{let n=0;$('gs').textContent='';typeT=setInterval(()=>{n+=2;$('gs').textContent=x.text.slice(0,n);if(n>=x.text.length)clearInterval(typeT)},22)}
+  speak(x,k);
+}
+function goRoom(i,l){r=Math.max(0,Math.min(ROOMS.length-1,i));li=l<0?ROOMS[r].lines.length-1:l;drawRoom();showLine()}
+function advance(){if(li<ROOMS[r].lines.length-1){li++;showLine()}else if(r<ROOMS.length-1)goRoom(r+1,0);else setPlay(false)}
+function back(){if(li>0){li--;showLine()}else if(r>0)goRoom(r-1,-1)}
+function setPlay(p){playing=p;const b=$('play');b.setAttribute('aria-pressed',p);b.setAttribute('aria-label',p?'Pause tour':'Play tour');$('pi').setAttribute('d',p?'M7 5h4v14H7zm6 0h4v14h-4z':'M8 5v14l11-7z');if(!p){clearTimeout(waitT);hush();token++}else showLine()}
+function setVoice(v){voiceOn=v;const b=$('voice');b.textContent=v?'Voice on':'Voice off';b.setAttribute('aria-pressed',v);try{localStorage.setItem('whitelyVoice',v?'on':'off')}catch(e){}}
+$('next').addEventListener('click',advance);
+$('prev').addEventListener('click',back);
+$('play').addEventListener('click',()=>setPlay(!playing));
+$('voice').addEventListener('click',()=>{setVoice(!voiceOn);if(playing)showLine();else hush()});
+document.addEventListener('keydown',e=>{if(!$('hall').classList.contains('on')||e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')advance();else if(e.key==='ArrowLeft')back();else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();setPlay(!playing)}});
+const enter=v=>{setVoice(v);$('door').hidden=true;$('hall').classList.add('on');const m=/room-(\d+)/.exec(location.hash);goRoom(m?(+m[1]-1):0,0);$('play').focus({preventScroll:true})};
+$('go').addEventListener('click',()=>enter(true));
+$('quiet').addEventListener('click',()=>enter(false));
+const m0=/room-(\d+)/.exec(location.hash);if(m0&&ROOMS[+m0[1]-1])$('go').textContent='Start at room '+m0[1]+' with voice';
+}
+</script>
+</body>
+</html>

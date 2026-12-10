@@ -231,5 +231,138 @@ window.WHITELY_LINES=[
   "label": "Spring and fall",
   "pose": "thumbs",
   "text": "Every spring and fall, neighbors team up to clean up Whitely. We even won a Trash Trophy!"
+ },
+ {
+  "id": "mu-1",
+  "group": "Museum",
+  "label": "Welcome to the museum",
+  "pose": "welcome",
+  "text": "Welcome to Shaffer Chapel! Before we look at a single object, look at the room around you. This building is the first exhibit, and it has been keeping Whitely's stories for more than 130 years."
+ },
+ {
+  "id": "mu-2",
+  "group": "Museum",
+  "label": "A schoolhouse first",
+  "pose": "magnify",
+  "text": "Look up at that bell tower. Around 1893, the Whitely Land Company gave this land for the District 14 schoolhouse. By 1903, more children learned here than at any other Center Township school outside Muncie."
+ },
+ {
+  "id": "mu-3",
+  "group": "Museum",
+  "label": "Muncie's oldest",
+  "pose": "surprised",
+  "text": "Here is the surprise. Every other old public school in Muncie is gone. This is the oldest public school building still standing in the whole city."
+ },
+ {
+  "id": "mu-4",
+  "group": "Museum",
+  "label": "A church buys a school",
+  "pose": "present",
+  "text": "In 1928, Shaffer Chapel A.M.E. Church bought the old schoolhouse from the school board for 3,500 dollars. The classrooms became a sanctuary, and the neighborhood gained a home for worship."
+ },
+ {
+  "id": "mu-5",
+  "group": "Museum",
+  "label": "Who was Shaffer?",
+  "pose": "idea",
+  "text": "The church carries the name of Bishop Cornelius Thaddeus Shaffer, a leader who championed education and empowerment for Black Americans. Fitting, for a church that lives in a schoolhouse."
+ },
+ {
+  "id": "mu-6",
+  "group": "Museum",
+  "label": "The Mantle of Leadership",
+  "pose": "point",
+  "text": "Step outside to the Mantle of Leadership display. Four portraits stand together, leaders who shaped this church's past and its future. Let me introduce them one by one."
+ },
+ {
+  "id": "mu-7",
+  "group": "Museum",
+  "label": "Bishop Richard Allen",
+  "pose": "palm",
+  "text": "First, Bishop Richard Allen. A minister, writer, and educator, he founded the African Methodist Episcopal Church, the first independent Black denomination in the United States."
+ },
+ {
+  "id": "mu-8",
+  "group": "Museum",
+  "label": "Rev. J. E. Johnson",
+  "pose": "think",
+  "text": "Next, Reverend J. E. Johnson. He was this church's pastor and a mortician, and in 1930 he did something that took great courage. You will hear that story in the next room."
+ },
+ {
+  "id": "mu-9",
+  "group": "Museum",
+  "label": "Rev. Dorothea Norwood",
+  "pose": "clap",
+  "text": "And here is Reverend Dorothea Norwood, the first woman to serve as pastor of Shaffer Chapel. She opened a door that others have walked through since."
+ },
+ {
+  "id": "mu-10",
+  "group": "Museum",
+  "label": "August 1930",
+  "pose": "think",
+  "text": "Now we come to the hardest chapter. In August 1930, a mob in Marion, Indiana, took two young Black men, Thomas Shipp and Abram Smith, from the county jail and killed them on the courthouse lawn."
+ },
+ {
+  "id": "mu-11",
+  "group": "Museum",
+  "label": "A hearse to Marion",
+  "pose": "palm",
+  "text": "Marion had no Black mortician who could care for them. So Reverend Johnson drove his own hearse to Marion and brought the two men here, to this building, to prepare them for burial with dignity."
+ },
+ {
+  "id": "mu-12",
+  "group": "Museum",
+  "label": "The all-night watch",
+  "pose": "megaphone",
+  "text": "Word spread that a mob might come to Whitely for the bodies, and for Reverend Johnson. So the neighbors came instead. They stood watch around this chapel through the whole night. The Klan came, and the Klan left."
+ },
+ {
+  "id": "mu-13",
+  "group": "Museum",
+  "label": "Remembered here",
+  "pose": "present",
+  "text": "Delores Bryer, a church trustee who guides tours here today, is the daughter of one of the men who kept that watch. In Whitely, this history is family history."
+ },
+ {
+  "id": "mu-14",
+  "group": "Museum",
+  "label": "A song the world heard",
+  "pose": "hologram",
+  "text": "This lynching moved a New York teacher, Abel Meeropol, to write the poem that became Strange Fruit. Billie Holiday recorded it in 1939, and it is now in the Grammy Hall of Fame."
+ },
+ {
+  "id": "mu-15",
+  "group": "Museum",
+  "label": "The history timeline",
+  "pose": "tablet",
+  "text": "Inside, a timeline traces African American history across the United States. Find where Whitely fits: the 1890s factory town, the 1928 church, the 1930 vigil. Local stories are part of the national story."
+ },
+ {
+  "id": "mu-16",
+  "group": "Museum",
+  "label": "The church flag",
+  "pose": "magnify",
+  "text": "Look closely at the church flag. It is one of the treasures the Muncie Public Library photographed for its Shaffer Chapel digital collection, so anyone can study it online."
+ },
+ {
+  "id": "mu-17",
+  "group": "Museum",
+  "label": "Saving the chapel",
+  "pose": "thumbs",
+  "text": "By the 2010s this old building needed help. The Whitely Community Council and neighbors raised about 60,000 dollars over three years, and restoration work began in 2014: new pillars, repaired stained glass, and an accessible entrance."
+ },
+ {
+  "id": "mu-18",
+  "group": "Museum",
+  "label": "A state marker",
+  "pose": "point",
+  "text": "Outside stands an Indiana state historical marker, placed in 1996. It tells every passerby that this building matters to all of Indiana."
+ },
+ {
+  "id": "mu-19",
+  "group": "Museum",
+  "label": "Visit and remember",
+  "pose": "wave",
+  "text": "Thank you for walking with me. The museum is open by appointment through the church. Come see the real rooms, bring your questions, and carry these stories home with you."
  }
 ];
